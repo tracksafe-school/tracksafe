@@ -89,6 +89,29 @@ body{background:radial-gradient(1100px 600px at 15% -10%,#0b2a6b 0,#06112b 55%,#
         </div>
       </div>
     </div>
+    <div class="card p-5 space-y-3">
+      <h3 class="font-bold">👥 Accounts banayein</h3>
+      <div class="grid md:grid-cols-2 gap-5">
+        <div class="space-y-2">
+          <p class="text-sm font-semibold">Driver account</p>
+          <input id="ndName" class="field" placeholder="Driver ka naam">
+          <input id="ndEmail" class="field" type="email" placeholder="Driver ka email">
+          <input id="ndPass" class="field" type="text" placeholder="Password (kam se kam 6 akshar)">
+          <select id="ndBus" class="field"></select>
+          <button id="ndBtn" class="btn green w-full">Driver banayein</button>
+          <p id="ndMsg" class="text-sm text-amber-300"></p>
+        </div>
+        <div class="space-y-2">
+          <p class="text-sm font-semibold">Parent account</p>
+          <input id="npName" class="field" placeholder="Parent ka naam">
+          <input id="npEmail" class="field" type="email" placeholder="Parent ka email">
+          <input id="npPass" class="field" type="text" placeholder="Password (kam se kam 6 akshar)">
+          <select id="npStudent" class="field"></select>
+          <button id="npBtn" class="btn blue w-full">Parent banayein</button>
+          <p id="npMsg" class="text-sm text-amber-300"></p>
+        </div>
+      </div>
+    </div>
     <div id="qrBox" class="card p-5 hidden text-center">
       <h3 id="qrName" class="font-bold"></h3>
       <div id="qrCanvas" class="inline-block bg-white p-3 rounded-lg my-3"></div>
@@ -291,6 +314,7 @@ function loadAdmin(p){
   bR.on("value",s=>{
     const data=s.val()||{}, ids=Object.keys(data); let act=0, list="";
     msg("aBuses",ids.length);
+    $("ndBus").innerHTML=ids.map(i=>'<option value="'+esc(i)+'">'+esc(data[i].name||i)+'</option>').join("")||'<option value="">Pehle bus jodein</option>';
     $("nsBus").innerHTML=ids.map(i=>'<option value="'+esc(i)+'">'+esc(data[i].name||i)+'</option>').join("")||'<option value="">Pehle bus jodein</option>';
     ids.forEach(id=>{
       const b=data[id], on=b.isTracking&&b.updatedAt&&(Date.now()-b.updatedAt<120000); if(on) act++;
@@ -321,6 +345,7 @@ function loadAdmin(p){
 let adminSchool=null, studentsCache={};
 function renderStudents(s){
   studentsCache=s.val()||{}; const ids=Object.keys(studentsCache);
+  $("npStudent").innerHTML=ids.map(i=>'<option value="'+esc(i)+'">'+esc(studentsCache[i].name||i)+'</option>').join("")||'<option value="">Pehle student jodein</option>';
   $("studentList").innerHTML=ids.length?ids.map(id=>{const x=studentsCache[id];
     return '<div class="flex justify-between items-center py-2 border-b border-slate-700/50"><span>🎓 '+esc(x.name||id)+' <span class="text-slate-400">('+esc(((x.className||"")+" "+(x.section||"")).trim())+' · '+esc(x.busId||"-")+')</span></span><button data-qr="'+esc(id)+'" class="pill bg-sky-900 text-sky-200">QR</button></div>';
   }).join(""):'<p class="text-slate-400">Abhi koi student nahi.</p>';
@@ -399,6 +424,48 @@ $("notifBtn").onclick=async()=>{
     try{swReg=await navigator.serviceWorker.register("sw.js");}catch(e){}
     msg("notifBtn","🔔 Notifications chalu hain"); notify("TrackSafe","Notifications chalu ho gaye");
   }else msg("notifBtn","Permission nahi mili");
+};
+
+async function createAccount(role,email,pw,extra){
+  const sec=firebase.apps.find(a=>a.name==="sec")||firebase.initializeApp(firebase.app().options,"sec");
+  const cred=await sec.auth().createUserWithEmailAndPassword(email,pw);
+  const uid=cred.user.uid;
+  try{
+    await db.ref("users/"+uid).set(Object.assign({role:role,schoolId:adminSchool,status:"active"},extra));
+  }catch(e){
+    await cred.user.delete().catch(()=>{});
+    throw e;
+  }
+  await sec.auth().signOut();
+  return uid;
+}
+function accErr(e){
+  const c=e.code||"";
+  if(c==="auth/email-already-in-use") return "Ye email pehle se use me hai.";
+  if(c==="auth/invalid-email") return "Email sahi nahi hai.";
+  if(c==="auth/weak-password") return "Password kam se kam 6 akshar ka ho.";
+  return "Error: "+(c||e.message);
+}
+$("ndBtn").onclick=async()=>{
+  const email=$("ndEmail").value.trim(), pw=$("ndPass").value, bus=$("ndBus").value;
+  if(!email||pw.length<6||!bus){msg("ndMsg","Email, password (6+ akshar) aur bus chahiye.");return;}
+  msg("ndMsg","Ban raha hai...");
+  try{
+    await createAccount("driver",email,pw,{assignedBusId:bus,name:$("ndName").value.trim()});
+    msg("ndMsg","✓ Driver ban gaya. Email: "+email+" Password: "+pw);
+    ["ndName","ndEmail","ndPass"].forEach(i=>$(i).value="");
+  }catch(e){msg("ndMsg",accErr(e));}
+};
+$("npBtn").onclick=async()=>{
+  const email=$("npEmail").value.trim(), pw=$("npPass").value, sid=$("npStudent").value;
+  if(!email||pw.length<6||!sid){msg("npMsg","Email, password (6+ akshar) aur student chahiye.");return;}
+  msg("npMsg","Ban raha hai...");
+  try{
+    const ch={}; ch[sid]=true;
+    await createAccount("parent",email,pw,{childIds:ch,name:$("npName").value.trim()});
+    msg("npMsg","✓ Parent ban gaya. Email: "+email+" Password: "+pw);
+    ["npName","npEmail","npPass"].forEach(i=>$(i).value="");
+  }catch(e){msg("npMsg",accErr(e));}
 };
 
 function loadDriver(p){
