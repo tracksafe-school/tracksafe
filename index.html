@@ -210,6 +210,7 @@ body{background:radial-gradient(1100px 600px at 15% -10%,#0b2a6b 0,#06112b 55%,#
       <h3 class="font-bold mb-2">Journey Status</h3>
       <p id="pAttendance" class="font-semibold">Abhi tak scan nahi hua</p>
       <p id="pAttTime" class="text-sm text-slate-500"></p>
+    
     </div>
   </section>
 
@@ -349,8 +350,8 @@ function loadAdmin(p){
   bR.on("value",s=>{
     const data=s.val()||{}, ids=Object.keys(data); let act=0, list="";
     msg("aBuses",ids.length);
-    $("ndBus").innerHTML=ids.map(i=>'<option value="'+esc(i)+'">'+esc(data[i].name||i)+'</option>').join("")||'<option value="">Pehle bus jodein</option>';
-    $("nsBus").innerHTML=ids.map(i=>'<option value="'+esc(i)+'">'+esc(data[i].name||i)+'</option>').join("")||'<option value="">Pehle bus jodein</option>';
+    setOpts("ndBus",ids.map(i=>'<option value="'+esc(i)+'">'+esc(data[i].name||i)+'</option>').join("")||'<option value="">Pehle bus jodein</option>');
+    setOpts("nsBus",ids.map(i=>'<option value="'+esc(i)+'">'+esc(data[i].name||i)+'</option>').join("")||'<option value="">Pehle bus jodein</option>');
     ids.forEach(id=>{
       const b=data[id], on=b.isTracking&&b.updatedAt&&(Date.now()-b.updatedAt<120000); if(on) act++;
       list+='<div class="flex justify-between py-2 border-b border-slate-700/50"><span>🚌 '+esc(b.name||id)+'</span><span class="'+(on?"text-emerald-400":"text-amber-400")+'">● '+(on?"Running "+(b.speed||0)+" km/h":"Stopped")+'</span></div>';
@@ -380,7 +381,7 @@ function loadAdmin(p){
 let adminSchool=null, studentsCache={};
 function renderStudents(s){
   studentsCache=s.val()||{}; const ids=Object.keys(studentsCache);
-  $("npStudent").innerHTML=ids.map(i=>'<option value="'+esc(i)+'">'+esc(studentsCache[i].name||i)+'</option>').join("")||'<option value="">Pehle student jodein</option>';
+  setOpts("npStudent",ids.map(i=>'<option value="'+esc(i)+'">'+esc(studentsCache[i].name||i)+'</option>').join("")||'<option value="">Pehle student jodein</option>');
   $("studentList").innerHTML=ids.length?ids.map(id=>{const x=studentsCache[id];
     return '<div class="flex justify-between items-center py-2 border-b border-slate-700/50"><span>🎓 '+esc(x.name||id)+' <span class="text-slate-400">('+esc(((x.className||"")+" "+(x.section||"")).trim())+' · '+esc(x.busId||"-")+')</span></span><button data-qr="'+esc(id)+'" class="pill bg-sky-900 text-sky-200">QR</button></div>';
   }).join(""):'<p class="text-slate-400">Abhi koi student nahi.</p>';
@@ -565,6 +566,11 @@ $("rpCsv").onclick=async()=>{
   a.download="attendance_"+r.from+"_to_"+r.to+".csv";
   document.body.appendChild(a); a.click(); a.remove();
 };
+
+function setOpts(id,html){
+  const el=$(id); if(el.dataset.h===html) return;
+  const v=el.value; el.innerHTML=html; el.dataset.h=html; if(v) el.value=v;
+}
 
 function loadDriver(p){
   if(!p.assignedBusId) return;
