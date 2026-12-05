@@ -62,6 +62,24 @@ body{background:radial-gradient(1100px 600px at 15% -10%,#0b2a6b 0,#06112b 55%,#
     <p id="profileErrorText" class="text-sm text-slate-400 mt-2"></p>
   </section>
 
+  <section id="ownerView" class="hidden space-y-4">
+    <div class="card p-5">
+      <p class="text-xs text-amber-300 font-bold uppercase">Owner Panel</p>
+      <h2 class="text-xl font-black">Saare Schools</h2>
+      <p class="text-sm text-slate-400">Total schools: <b id="oSchools">0</b></p>
+    </div>
+    <div class="card p-5 space-y-2">
+      <h3 class="font-bold">➕ Naya School</h3>
+      <input id="nschId" class="field" placeholder="School ID (jaise SCH002, sirf English)">
+      <input id="nschName" class="field" placeholder="School ka naam">
+      <input id="nschEmail" class="field" type="email" placeholder="School admin ka email">
+      <input id="nschPass" class="field" type="text" placeholder="Admin ka password (6+ akshar)">
+      <button id="nschBtn" class="btn green w-full">School + Admin banayein</button>
+      <p id="nschMsg" class="text-sm text-amber-300"></p>
+    </div>
+    <div class="card p-5"><h3 class="font-bold mb-2">Schools ki suchi</h3><div id="schoolsList" class="text-sm"></div></div>
+  </section>
+
   <section id="adminView" class="hidden space-y-4">
     <div class="card p-5">
       <p class="text-xs text-sky-300 font-bold uppercase">School Admin</p>
@@ -235,7 +253,7 @@ let amap=null, aMarkers={}, aFitted=false, totalStudents=0;
 const todayKey=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");};
 const msg=(id,t)=>{$(id).textContent=t;};
 const niceTime=ts=>ts?new Date(ts).toLocaleTimeString():"N/A";
-function showOnly(id){["loginView","profileError","parentView","driverView","adminView"].forEach(x=>$(x).classList.toggle("hidden",x!==id));}
+function showOnly(id){["loginView","profileError","parentView","driverView","adminView","ownerView"].forEach(x=>$(x).classList.toggle("hidden",x!==id));}
 function clearListeners(){listeners.forEach(r=>r.off());listeners=[];}
 function makeMap(id){
   if(typeof L==="undefined") return null;
@@ -300,6 +318,7 @@ function loadParent(p){
 
 function loadAdmin(p){
   msg("aSchool","School ID: "+p.schoolId); adminSchool=p.schoolId;
+  db.ref("schoolIndex/"+p.schoolId+"/name").once("value").then(s=>{if(s.exists()) msg("aSchool",s.val()+" · "+p.schoolId);}).catch(()=>{});
   if(!amap) amap=makeMap("amap");
   const base="schools/"+p.schoolId;
   const upd=()=>{
@@ -468,6 +487,30 @@ $("npBtn").onclick=async()=>{
   }catch(e){msg("npMsg",accErr(e));}
 };
 
+function loadOwner(p){
+  const r=db.ref("schoolIndex");
+  r.on("value",s=>{
+    const d=s.val()||{}, ids=Object.keys(d);
+    msg("oSchools",ids.length);
+    $("schoolsList").innerHTML=ids.length?ids.map(i=>'<div class="flex justify-between py-2 border-b border-slate-700/50"><span>🏫 '+esc(d[i].name||i)+'</span><span class="text-slate-400">'+esc(i)+'</span></div>').join(""):'<p class="text-slate-400">Abhi koi school nahi.</p>';
+  });
+  listeners.push(r);
+}
+$("nschBtn").onclick=async()=>{
+  const id=$("nschId").value.trim(), name=$("nschName").value.trim(), email=$("nschEmail").value.trim(), pw=$("nschPass").value;
+  if(!/^[A-Za-z0-9_-]{3,20}$/.test(id)||!name||!email||pw.length<6){msg("nschMsg","School ID (English, 3+), naam, admin email aur password (6+) chahiye.");return;}
+  msg("nschMsg","Ban raha hai...");
+  try{
+    const ref=db.ref("schoolIndex/"+id);
+    if((await ref.once("value")).exists()){msg("nschMsg","Ye School ID pehle se hai.");return;}
+    await ref.set({name:name,createdAt:Date.now()});
+    try{ await createAccount("admin",email,pw,{schoolId:id}); }
+    catch(e){ await ref.remove().catch(()=>{}); throw e; }
+    msg("nschMsg","✓ School ban gaya. Admin: "+email+" Password: "+pw);
+    ["nschId","nschName","nschEmail","nschPass"].forEach(i=>$(i).value="");
+  }catch(e){msg("nschMsg",accErr(e));}
+};
+
 function loadDriver(p){
   if(!p.assignedBusId) return;
   db.ref("schools/"+p.schoolId+"/buses/"+p.assignedBusId).once("value").then(bs=>{
@@ -541,6 +584,7 @@ auth.onAuthStateChanged(user=>{
     if(profile.role==="driver"){showOnly("driverView");loadDriver(profile);}
     else if(profile.role==="parent"){showOnly("parentView");loadParent(profile);}
     else if(profile.role==="admin"){showOnly("adminView");loadAdmin(profile);}
+    else if(profile.role==="owner"){showOnly("ownerView");loadOwner(profile);}
     else{showOnly("profileError");msg("profileErrorText","Role samajh nahi aaya: "+profile.role);}
   }).catch(err=>{log("PROFILE ERROR: "+(err.code||"")+" "+err.message);showOnly("profileError");msg("profileErrorText","Database error: "+err.message);});
 });
