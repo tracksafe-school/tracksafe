@@ -55,6 +55,7 @@ body{background:radial-gradient(1100px 600px at 15% -10%,#0b2a6b 0,#06112b 55%,#
     <label class="block text-sm">Password<input id="password" class="field mt-1" type="password"></label>
     <button id="loginBtn" class="btn blue w-full">Login</button>
     <p id="loginMsg" class="text-sm text-amber-300"></p>
+    <button id="forgotBtn" type="button" class="text-sm text-sky-300 underline">Password bhool gaye?</button>
   </section>
 
   <section id="profileError" class="card hidden p-5">
@@ -588,6 +589,13 @@ auth.onAuthStateChanged(user=>{
     else{showOnly("profileError");msg("profileErrorText","Role samajh nahi aaya: "+profile.role);}
   }).catch(err=>{log("PROFILE ERROR: "+(err.code||"")+" "+err.message);showOnly("profileError");msg("profileErrorText","Database error: "+err.message);});
 });
+$("forgotBtn").onclick=()=>{
+  const e=$("email").value.trim();
+  if(!e){msg("loginMsg","Pehle upar email likhein, phir ye dabayein.");return;}
+  auth.sendPasswordResetEmail(e)
+    .then(()=>msg("loginMsg","Password badalne ki link email par bhej di gayi (Spam bhi dekhein)."))
+    .catch(err=>msg("loginMsg","Error: "+(err.code||err.message)));
+};
 $("logoutBtn").onclick=()=>auth.signOut();
 </script>
 </body>
