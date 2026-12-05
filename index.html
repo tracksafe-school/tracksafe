@@ -132,6 +132,20 @@ body{background:radial-gradient(1100px 600px at 15% -10%,#0b2a6b 0,#06112b 55%,#
         </div>
       </div>
     </div>
+    <div class="card p-5 space-y-3">
+      <h3 class="font-bold">📊 Attendance Report</h3>
+      <div class="grid grid-cols-2 gap-3">
+        <label class="text-sm">Se<input id="rpFrom" type="date" class="field mt-1"></label>
+        <label class="text-sm">Tak<input id="rpTo" type="date" class="field mt-1"></label>
+      </div>
+      <div class="flex gap-2">
+        <button id="rpShow" class="btn blue flex-1">Report dekhein</button>
+        <button id="rpCsv" class="btn green flex-1">Excel (CSV) download</button>
+      </div>
+      <p class="text-xs text-slate-400">Ek baar me adhiktam 31 din.</p>
+      <p id="rpMsg" class="text-sm text-amber-300"></p>
+      <div id="rpOut" class="text-sm overflow-x-auto"></div>
+    </div>
     <div id="qrBox" class="card p-5 hidden text-center">
       <h3 id="qrName" class="font-bold"></h3>
       <div id="qrCanvas" class="inline-block bg-white p-3 rounded-lg my-3"></div>
@@ -319,7 +333,7 @@ function loadParent(p){
 }
 
 function loadAdmin(p){
-  msg("aSchool","School ID: "+p.schoolId); adminSchool=p.schoolId;
+  msg("aSchool","School ID: "+p.schoolId); adminSchool=p.schoolId; $("rpFrom").value=todayKey(); $("rpTo").value=todayKey();
   db.ref("schoolIndex/"+p.schoolId+"/name").once("value").then(s=>{if(s.exists()) msg("aSchool",s.val()+" · "+p.schoolId);}).catch(()=>{});
   if(!amap) amap=makeMap("amap");
   const base="schools/"+p.schoolId;
@@ -511,6 +525,45 @@ $("nschBtn").onclick=async()=>{
     msg("nschMsg","✓ School ban gaya. Admin: "+email+" Password: "+pw);
     ["nschId","nschName","nschEmail","nschPass"].forEach(i=>$(i).value="");
   }catch(e){msg("nschMsg",accErr(e));}
+};
+
+function dateKeys(a,b){
+  const out=[]; const d=new Date(a+"T00:00:00"), e=new Date(b+"T00:00:00");
+  while(d<=e&&out.length<31){out.push(d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")); d.setDate(d.getDate()+1);}
+  return out;
+}
+async function buildReport(){
+  const from=$("rpFrom").value, to=$("rpTo").value;
+  if(!from||!to||from>to){msg("rpMsg","Sahi tarikh chunein (Se, Tak se pehle ho).");return null;}
+  msg("rpMsg","Report ban rahi hai...");
+  const rows=[["Date","Student","Class","Section","Bus","Status","Time"]];
+  try{
+    for(const k of dateKeys(from,to)){
+      const v=(await db.ref("schools/"+adminSchool+"/attendance/"+k).once("value")).val()||{};
+      Object.keys(v).forEach(sid=>{
+        const a=v[sid], s=studentsCache[sid]||{};
+        rows.push([k,s.name||sid,s.className||"",s.section||"",a.busId||s.busId||"",a.status||"",a.updatedAt?new Date(a.updatedAt).toLocaleTimeString():""]);
+      });
+    }
+  }catch(e){msg("rpMsg","Error: "+e.message);return null;}
+  msg("rpMsg","Total records: "+(rows.length-1));
+  return {rows,from,to};
+}
+$("rpShow").onclick=async()=>{
+  const r=await buildReport(); if(!r) return;
+  if(r.rows.length===1){$("rpOut").innerHTML='<p class="text-slate-400">In tarikhon me koi attendance nahi mili.</p>';return;}
+  $("rpOut").innerHTML='<table class="w-full text-left"><thead><tr>'+r.rows[0].map(h=>'<th class="py-1 pr-3 text-slate-400">'+esc(h)+'</th>').join("")+'</tr></thead><tbody>'+
+    r.rows.slice(1,201).map(x=>'<tr class="border-t border-slate-700/50">'+x.map(c=>'<td class="py-1 pr-3">'+esc(c)+'</td>').join("")+'</tr>').join("")+'</tbody></table>'+
+    (r.rows.length>201?'<p class="text-xs text-slate-400 mt-2">Pehli 200 lines dikh rahi hain. Poori report CSV me hai.</p>':"");
+};
+$("rpCsv").onclick=async()=>{
+  const r=await buildReport(); if(!r) return;
+  const cell=c=>{let s=String(c); if(/^[=+\-@]/.test(s)) s="'"+s; return '"'+s.replace(/"/g,'""')+'"';};
+  const csv="\uFEFF"+r.rows.map(x=>x.map(cell).join(",")).join("\r\n");
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));
+  a.download="attendance_"+r.from+"_to_"+r.to+".csv";
+  document.body.appendChild(a); a.click(); a.remove();
 };
 
 function loadDriver(p){
