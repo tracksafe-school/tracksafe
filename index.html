@@ -172,7 +172,7 @@ body{background:radial-gradient(1100px 600px at 15% -10%,#0b2a6b 0,#06112b 55%,#
       <div class="stat s4"><p>Active Trips</p><p id="aActive">—</p></div>
     </div>
     <div class="card p-3">
-      <div class="flex justify-between items-center px-2 mb-2"><h3 class="font-bold">📍 Live Bus Tracking</h3><span class="pill bg-emerald-900 text-emerald-300">● Live</span></div>
+      <div class="flex justify-between items-center px-2 mb-2"><h3 class="font-bold">📍 Live Bus Tracking</h3><span><button id="fitBtn" class="pill bg-sky-800 text-white mr-1">Sabhi bus dikhayein</button><span class="pill bg-emerald-900 text-emerald-300">● Live</span></span></div>
       <div id="amap" class="map"></div>
     </div>
     <div class="grid md:grid-cols-2 gap-4">
@@ -382,10 +382,11 @@ function loadAdmin(p){
       const b=data[id];
       if(amap&&typeof b.lat==="number"&&typeof b.lng==="number"){
         const pt=[b.lat,b.lng];
-        if(!aMarkers[id]) aMarkers[id]=L.marker(pt).addTo(amap).bindPopup(esc(b.name||id)); else aMarkers[id].setLatLng(pt);
-        if(!aFitted){amap.setView(pt,14);aFitted=true;}
+        if(!aMarkers[id]) aMarkers[id]=L.marker(pt).addTo(amap).bindTooltip(esc(b.name||id),{permanent:true,direction:"top"}); else aMarkers[id].setLatLng(pt);
       }
     });
+    Object.keys(aMarkers).forEach(k=>{if(!data[k]){amap.removeLayer(aMarkers[k]);delete aMarkers[k];}});
+    if(!aFitted&&amap&&Object.keys(aMarkers).length){fitAll();aFitted=true;}
     lastBusData=data; busRefresh();
   });
   const aR=db.ref(base+"/attendance/"+todayKey());
@@ -674,6 +675,13 @@ $("busList").onclick=async e=>{
   }catch(err){alert("Error: "+err.message);}
 };
 
+function fitAll(){
+  if(!amap) return;
+  const pts=Object.keys(aMarkers).map(k=>aMarkers[k].getLatLng());
+  if(!pts.length) return;
+  if(pts.length===1) amap.setView(pts[0],15); else amap.fitBounds(L.latLngBounds(pts),{padding:[40,40]});
+}
+$("fitBtn").onclick=fitAll;
 const SPEED_LIMIT=60; let lastSpeedAlert=0, lastBusData={};
 function busRefresh(){
   const data=lastBusData, ids=Object.keys(data); let act=0, list="";
