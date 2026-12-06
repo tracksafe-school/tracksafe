@@ -146,6 +146,11 @@ body{background:radial-gradient(1100px 600px at 15% -10%,#0b2a6b 0,#06112b 55%,#
       <p id="rpMsg" class="text-sm text-amber-300"></p>
       <div id="rpOut" class="text-sm overflow-x-auto"></div>
     </div>
+    <div class="card p-5">
+      <h3 class="font-bold mb-1">👥 Driver / Parent ki suchi</h3>
+      <p id="accMsg" class="text-sm text-amber-300"></p>
+      <div id="accList" class="text-sm"></div>
+    </div>
     <div id="qrBox" class="card p-5 hidden text-center">
       <h3 id="qrName" class="font-bold"></h3>
       <div id="qrCanvas" class="inline-block bg-white p-3 rounded-lg my-3"></div>
@@ -192,7 +197,7 @@ body{background:radial-gradient(1100px 600px at 15% -10%,#0b2a6b 0,#06112b 55%,#
     </div>
     <div class="light p-4">
       <div class="flex justify-between items-center">
-        <div><p id="pStudentName" class="text-lg font-black">—</p><p id="pStudentMeta" class="text-sm text-slate-500">—</p></div>
+        <div><select id="childSelect" class="field text-sm mb-2 hidden"></select><p id="pStudentName" class="text-lg font-black">—</p><p id="pStudentMeta" class="text-sm text-slate-500">—</p></div>
         <span id="parentTripState" class="pill bg-slate-200 text-slate-700">Waiting</span>
       </div>
       <div class="grid grid-cols-3 gap-2 mt-3 text-center">
@@ -315,26 +320,44 @@ function loadParent(p){
   }
   const ids=p.childIds&&Object.keys(p.childIds).filter(k=>p.childIds[k]);
   if(!ids||!ids.length){showOnly("profileError");msg("profileErrorText","Is account se koi bacha link nahi hai.");return;}
-  const sid=ids[0];
-  db.ref("schools/"+p.schoolId+"/students/"+sid).once("value").then(ss=>{
-    if(ss.exists()){const s=ss.val();msg("pStudentName",s.name||sid);msg("pStudentMeta",((s.className||"")+" "+(s.section||"")).trim()||"Student");watchBus(p.schoolId,s.busId);}
-  });
-  const a=db.ref("schools/"+p.schoolId+"/attendance/"+todayKey()+"/"+sid);
-  a.on("value",snap=>{
-    const v=snap.val();
-    if(v&&v.status==="boarded") msg("pAttendance","✅ Bus mein chadh gaya (Boarded)");
-    else if(v&&v.status==="dropped") msg("pAttendance","🏠 Utar gaya (Dropped)");
-    else msg("pAttendance","Abhi tak scan nahi hua");
-    msg("pAttTime",v&&v.updatedAt?"Time: "+niceTime(v.updatedAt):"");
-    const st=(v&&v.status)||null;
-    if(prevAtt!==undefined&&prevAtt!==st&&st) notify(st==="boarded"?"Bus mein chadha":"Bus se utra",($("pStudentName").textContent||"Bachcha")+" — "+niceTime(v.updatedAt));
-    prevAtt=st;
-  });
-  listeners.push(a);
+  const sel=$("childSelect");
+  const open=sid=>{
+    clearListeners(); prevAtt=undefined; prevTrip=undefined;
+    msg("pAttendance","Abhi tak scan nahi hua"); msg("pAttTime","");
+    db.ref("schools/"+p.schoolId+"/students/"+sid).once("value").then(ss=>{
+      if(ss.exists()){const s=ss.val();msg("pStudentName",s.name||sid);msg("pStudentMeta",((s.className||"")+" "+(s.section||"")).trim()||"Student");watchBus(p.schoolId,s.busId);}
+    });
+    const a=db.ref("schools/"+p.schoolId+"/attendance/"+todayKey()+"/"+sid);
+    a.on("value",snap=>{
+      const v=snap.val();
+      if(v&&v.status==="boarded") msg("pAttendance","✅ Bus mein chadh gaya (Boarded)");
+      else if(v&&v.status==="dropped") msg("pAttendance","🏠 Utar gaya (Dropped)");
+      else msg("pAttendance","Abhi tak scan nahi hua");
+      msg("pAttTime",v&&v.updatedAt?"Time: "+niceTime(v.updatedAt):"");
+      const st=(v&&v.status)||null;
+      if(prevAtt!==undefined&&prevAtt!==st&&st) notify(st==="boarded"?"Bus mein chadha":"Bus se utra",($("pStudentName").textContent||"Bachcha")+" — "+niceTime(v.updatedAt));
+      prevAtt=st;
+    });
+    listeners.push(a);
+  };
+  if(ids.length>1){
+    sel.classList.remove("hidden");
+    sel.innerHTML=ids.map(id=>'<option value="'+esc(id)+'">'+esc(id)+'</option>').join("");
+    Promise.all(ids.map(id=>db.ref("schools/"+p.schoolId+"/students/"+id+"/name").once("value"))).then(r=>{
+      const v=sel.value;
+      sel.innerHTML=ids.map((id,i)=>'<option value="'+esc(id)+'">'+esc(r[i].val()||id)+'</option>').join("");
+      sel.value=v;
+    }).catch(()=>{});
+    sel.onchange=()=>open(sel.value);
+  }else sel.classList.add("hidden");
+  open(ids[0]);
 }
 
 function loadAdmin(p){
   msg("aSchool","School ID: "+p.schoolId); adminSchool=p.schoolId; $("rpFrom").value=todayKey(); $("rpTo").value=todayKey();
+  const uR=db.ref("users").orderByChild("schoolId").equalTo(p.schoolId);
+  uR.on("value",s=>{accCache=s.val()||{};renderAcc();},err=>msg("accMsg","Error: "+err.message));
+  listeners.push(uR);
   db.ref("schoolIndex/"+p.schoolId+"/name").once("value").then(s=>{if(s.exists()) msg("aSchool",s.val()+" · "+p.schoolId);}).catch(()=>{});
   if(!amap) amap=makeMap("amap");
   const base="schools/"+p.schoolId;
@@ -350,6 +373,8 @@ function loadAdmin(p){
   bR.on("value",s=>{
     const data=s.val()||{}, ids=Object.keys(data); let act=0, list="";
     msg("aBuses",ids.length);
+    const bn=JSON.stringify(ids.map(i=>[i,data[i].name]));
+    if(bn!==lastBn){lastBn=bn; busNames={}; ids.forEach(i=>{busNames[i]=data[i].name||i;}); renderAcc();}
     setOpts("ndBus",ids.map(i=>'<option value="'+esc(i)+'">'+esc(data[i].name||i)+'</option>').join("")||'<option value="">Pehle bus jodein</option>');
     setOpts("nsBus",ids.map(i=>'<option value="'+esc(i)+'">'+esc(data[i].name||i)+'</option>').join("")||'<option value="">Pehle bus jodein</option>');
     ids.forEach(id=>{
@@ -380,7 +405,7 @@ function loadAdmin(p){
 
 let adminSchool=null, studentsCache={};
 function renderStudents(s){
-  studentsCache=s.val()||{}; const ids=Object.keys(studentsCache);
+  studentsCache=s.val()||{}; const ids=Object.keys(studentsCache); renderAcc();
   setOpts("npStudent",ids.map(i=>'<option value="'+esc(i)+'">'+esc(studentsCache[i].name||i)+'</option>').join("")||'<option value="">Pehle student jodein</option>');
   $("studentList").innerHTML=ids.length?ids.map(id=>{const x=studentsCache[id];
     return '<div class="flex justify-between items-center py-2 border-b border-slate-700/50"><span>🎓 '+esc(x.name||id)+' <span class="text-slate-400">('+esc(((x.className||"")+" "+(x.section||"")).trim())+' · '+esc(x.busId||"-")+')</span></span><button data-qr="'+esc(id)+'" class="pill bg-sky-900 text-sky-200">QR</button></div>';
@@ -467,7 +492,7 @@ async function createAccount(role,email,pw,extra){
   const cred=await sec.auth().createUserWithEmailAndPassword(email,pw);
   const uid=cred.user.uid;
   try{
-    await db.ref("users/"+uid).set(Object.assign({role:role,schoolId:adminSchool,status:"active"},extra));
+    await db.ref("users/"+uid).set(Object.assign({role:role,schoolId:adminSchool,status:"active",email:email.toLowerCase()},extra));
   }catch(e){
     await cred.user.delete().catch(()=>{});
     throw e;
@@ -571,6 +596,36 @@ function setOpts(id,html){
   const el=$(id); if(el.dataset.h===html) return;
   const v=el.value; el.innerHTML=html; el.dataset.h=html; if(v) el.value=v;
 }
+
+let accCache={}, busNames={}, lastBn="";
+function renderAcc(){
+  const ids=Object.keys(accCache).filter(u=>accCache[u].role==="driver"||accCache[u].role==="parent");
+  const busOpts=Object.keys(busNames).map(b=>'<option value="'+esc(b)+'">'+esc(busNames[b])+'</option>').join("");
+  const stuOpts=Object.keys(studentsCache).map(s=>'<option value="'+esc(s)+'">'+esc(studentsCache[s].name||s)+'</option>').join("");
+  $("accList").innerHTML=ids.length?ids.map(u=>{
+    const a=accCache[u];
+    const who=esc(a.name||a.email||("ID "+u.slice(0,6)))+(a.email&&a.name?' <span class="text-slate-400">('+esc(a.email)+')</span>':"");
+    let body="";
+    if(a.role==="driver"){
+      body='<div class="flex gap-2 mt-2"><select id="ab_'+u+'" class="field text-sm">'+busOpts+'</select><button data-sb="'+u+'" class="pill bg-sky-800 text-white">Bus badlein</button></div><p class="text-xs text-slate-400 mt-1">Abhi: '+esc(busNames[a.assignedBusId]||a.assignedBusId||"-")+'</p>';
+    }else{
+      const ch=Object.keys(a.childIds||{}).filter(k=>a.childIds[k]);
+      body='<div class="mt-1">'+(ch.map(k=>'<span class="pill bg-slate-700 text-slate-100 mr-1 mb-1">'+esc((studentsCache[k]||{}).name||k)+' <button data-rc="'+u+'|'+esc(k)+'">✕</button></span>').join("")||'<span class="text-slate-400 text-xs">Koi bacha nahi</span>')+'</div><div class="flex gap-2 mt-2"><select id="ac_'+u+'" class="field text-sm">'+stuOpts+'</select><button data-ac="'+u+'" class="pill bg-sky-800 text-white">Bacha jodein</button></div>';
+    }
+    return '<div class="py-3 border-b border-slate-700/50"><div class="flex justify-between items-center"><span>'+(a.role==="driver"?"🚌 ":"👪 ")+who+'</span><button data-del="'+u+'" class="pill bg-rose-800 text-white">Hatayein</button></div>'+body+'</div>';
+  }).join(""):'<p class="text-slate-400">Abhi koi driver ya parent nahi.</p>';
+}
+$("accList").onclick=async e=>{
+  const d=e.target.dataset||{};
+  if(!d.sb&&!d.rc&&!d.ac&&!d.del) return;
+  try{
+    if(d.sb) await db.ref("users/"+d.sb+"/assignedBusId").set($("ab_"+d.sb).value);
+    else if(d.ac){const s=$("ac_"+d.ac).value; if(!s) return; await db.ref("users/"+d.ac+"/childIds/"+s).set(true);}
+    else if(d.rc){const x=d.rc.split("|"); await db.ref("users/"+x[0]+"/childIds/"+x[1]).remove();}
+    else if(d.del){ if(!confirm("Ye account hatana hai? Wo login nahi kar payega.")) return; await db.ref("users/"+d.del).remove(); }
+    msg("accMsg","✓ Ho gaya");
+  }catch(err){msg("accMsg","Error: "+err.message);}
+};
 
 function loadDriver(p){
   if(!p.assignedBusId) return;
