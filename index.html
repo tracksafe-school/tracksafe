@@ -141,6 +141,7 @@ body{background:radial-gradient(1100px 600px at 15% -10%,#0b2a6b 0,#06112b 55%,#
       <div class="flex gap-2">
         <button id="rpShow" class="btn blue flex-1">Report dekhein</button>
         <button id="rpCsv" class="btn green flex-1">Excel (CSV) download</button>
+        <button id="rpPdf" class="btn flex-1" style="background:#7c3aed">PDF / Print</button>
       </div>
       <p class="text-xs text-slate-400">Ek baar me adhiktam 31 din.</p>
       <p id="rpMsg" class="text-sm text-amber-300"></p>
@@ -371,22 +372,21 @@ function loadAdmin(p){
   sR.on("value",s=>{totalStudents=s.numChildren();msg("aStudents",totalStudents);renderStudents(s);upd();});
   const bR=db.ref(base+"/buses");
   bR.on("value",s=>{
-    const data=s.val()||{}, ids=Object.keys(data); let act=0, list="";
+    const data=s.val()||{}, ids=Object.keys(data);
     msg("aBuses",ids.length);
     const bn=JSON.stringify(ids.map(i=>[i,data[i].name]));
     if(bn!==lastBn){lastBn=bn; busNames={}; ids.forEach(i=>{busNames[i]=data[i].name||i;}); renderAcc();}
     setOpts("ndBus",ids.map(i=>'<option value="'+esc(i)+'">'+esc(data[i].name||i)+'</option>').join("")||'<option value="">Pehle bus jodein</option>');
     setOpts("nsBus",ids.map(i=>'<option value="'+esc(i)+'">'+esc(data[i].name||i)+'</option>').join("")||'<option value="">Pehle bus jodein</option>');
     ids.forEach(id=>{
-      const b=data[id], on=b.isTracking&&b.updatedAt&&(Date.now()-b.updatedAt<120000); if(on) act++;
-      list+='<div class="flex justify-between py-2 border-b border-slate-700/50"><span>🚌 '+esc(b.name||id)+'</span><span class="'+(on?"text-emerald-400":"text-amber-400")+'">● '+(on?"Running "+(b.speed||0)+" km/h":"Stopped")+'</span></div><div class="flex gap-2 pb-2"><button data-eb="'+esc(id)+'" class="pill bg-slate-700 text-white">Naam badlein</button><button data-xb="'+esc(id)+'" class="pill bg-rose-800 text-white">Hatayein</button></div>';
+      const b=data[id];
       if(amap&&typeof b.lat==="number"&&typeof b.lng==="number"){
         const pt=[b.lat,b.lng];
         if(!aMarkers[id]) aMarkers[id]=L.marker(pt).addTo(amap).bindPopup(esc(b.name||id)); else aMarkers[id].setLatLng(pt);
         if(!aFitted){amap.setView(pt,14);aFitted=true;}
       }
     });
-    msg("aActive",act); $("busList").innerHTML=list||'<p class="text-slate-400">Koi bus nahi.</p>';
+    lastBusData=data; busRefresh();
   });
   const aR=db.ref(base+"/attendance/"+todayKey());
   aR.on("value",s=>{$("aPresent").dataset.n=s.numChildren();upd();});
@@ -396,7 +396,7 @@ function loadAdmin(p){
     const open=Object.keys(d).filter(k=>d[k].status==="open").sort((a,b)=>d[b].createdAt-d[a].createdAt);
     $("alertBox").classList.toggle("hidden",!open.length);
     $("alertList").innerHTML=open.map(k=>{const a=d[k];
-      return '<div class="flex justify-between items-center py-2 border-b border-rose-900"><span>🚨 <b>'+esc(a.type)+'</b> · '+esc(a.busName||a.busId)+' · '+esc(niceTime(a.createdAt))+(typeof a.lat==="number"?' · <a class="underline text-sky-300" target="_blank" href="https://www.google.com/maps?q='+a.lat+','+a.lng+'">Map</a>':'')+'</span><button data-ra="'+esc(k)+'" class="pill bg-rose-700 text-white">Resolve</button></div>';
+      return '<div class="flex justify-between items-center py-2 border-b border-rose-900"><span>🚨 <b>'+esc(a.type)+(a.speed?" "+esc(a.speed)+" km/h":"")+'</b> · '+esc(a.busName||a.busId)+' · '+esc(niceTime(a.createdAt))+(typeof a.lat==="number"?' · <a class="underline text-sky-300" target="_blank" href="https://www.google.com/maps?q='+a.lat+','+a.lng+'">Map</a>':'')+'</span><button data-ra="'+esc(k)+'" class="pill bg-rose-700 text-white">Resolve</button></div>';
     }).join("");
     if(open.length&&navigator.vibrate) navigator.vibrate([300,100,300]);
   });
@@ -627,27 +627,28 @@ function setOpts(id,html){
 
 let accCache={}, busNames={}, lastBn="";
 function renderAcc(){
-  const ids=Object.keys(accCache).filter(u=>accCache[u].role==="driver"||accCache[u].role==="parent");
+  const ids=Object.keys(accCache).filter(u=>/^(driver|parent)(_off)?$/.test(accCache[u].role));
   const busOpts=Object.keys(busNames).map(b=>'<option value="'+esc(b)+'">'+esc(busNames[b])+'</option>').join("");
   const stuOpts=Object.keys(studentsCache).map(s=>'<option value="'+esc(s)+'">'+esc(studentsCache[s].name||s)+'</option>').join("");
   $("accList").innerHTML=ids.length?ids.map(u=>{
-    const a=accCache[u];
+    const a=accCache[u]; const off=/_off$/.test(a.role);
     const who=esc(a.name||a.email||("ID "+u.slice(0,6)))+(a.email&&a.name?' <span class="text-slate-400">('+esc(a.email)+')</span>':"");
     let body="";
-    if(a.role==="driver"){
+    if(a.role.indexOf("driver")===0){
       body='<div class="flex gap-2 mt-2"><select id="ab_'+u+'" class="field text-sm">'+busOpts+'</select><button data-sb="'+u+'" class="pill bg-sky-800 text-white">Bus badlein</button></div><p class="text-xs text-slate-400 mt-1">Abhi: '+esc(busNames[a.assignedBusId]||a.assignedBusId||"-")+'</p>';
     }else{
       const ch=Object.keys(a.childIds||{}).filter(k=>a.childIds[k]);
       body='<div class="mt-1">'+(ch.map(k=>'<span class="pill bg-slate-700 text-slate-100 mr-1 mb-1">'+esc((studentsCache[k]||{}).name||k)+' <button data-rc="'+u+'|'+esc(k)+'">✕</button></span>').join("")||'<span class="text-slate-400 text-xs">Koi bacha nahi</span>')+'</div><div class="flex gap-2 mt-2"><select id="ac_'+u+'" class="field text-sm">'+stuOpts+'</select><button data-ac="'+u+'" class="pill bg-sky-800 text-white">Bacha jodein</button></div>';
     }
-    return '<div class="py-3 border-b border-slate-700/50"><div class="flex justify-between items-center"><span>'+(a.role==="driver"?"🚌 ":"👪 ")+who+'</span><button data-del="'+u+'" class="pill bg-rose-800 text-white">Hatayein</button></div>'+body+'</div>';
+    return '<div class="py-3 border-b border-slate-700/50"><div class="flex justify-between items-center"><span>'+(a.role.indexOf("driver")===0?"🚌 ":"👪 ")+who+(off?' <span class="text-rose-400 text-xs">(band)</span>':"")+'</span><span><button data-tg="'+u+'" class="pill bg-amber-700 text-white mr-1">'+(off?"Chalu karein":"Band karein")+'</button><button data-del="'+u+'" class="pill bg-rose-800 text-white">Hatayein</button></span></div>'+body+'</div>';
   }).join(""):'<p class="text-slate-400">Abhi koi driver ya parent nahi.</p>';
 }
 $("accList").onclick=async e=>{
   const d=e.target.dataset||{};
-  if(!d.sb&&!d.rc&&!d.ac&&!d.del) return;
+  if(!d.sb&&!d.rc&&!d.ac&&!d.del&&!d.tg) return;
   try{
-    if(d.sb) await db.ref("users/"+d.sb+"/assignedBusId").set($("ab_"+d.sb).value);
+    if(d.tg){const r0=accCache[d.tg].role; await db.ref("users/"+d.tg+"/role").set(/_off$/.test(r0)?r0.replace("_off",""):r0+"_off");}
+    else if(d.sb) await db.ref("users/"+d.sb+"/assignedBusId").set($("ab_"+d.sb).value);
     else if(d.ac){const s=$("ac_"+d.ac).value; if(!s) return; await db.ref("users/"+d.ac+"/childIds/"+s).set(true);}
     else if(d.rc){const x=d.rc.split("|"); await db.ref("users/"+x[0]+"/childIds/"+x[1]).remove();}
     else if(d.del){ if(!confirm("Ye account hatana hai? Wo login nahi kar payega.")) return; await db.ref("users/"+d.del).remove(); }
@@ -673,6 +674,31 @@ $("busList").onclick=async e=>{
   }catch(err){alert("Error: "+err.message);}
 };
 
+const SPEED_LIMIT=60; let lastSpeedAlert=0, lastBusData={};
+function busRefresh(){
+  const data=lastBusData, ids=Object.keys(data); let act=0, list="";
+  ids.forEach(id=>{
+    const b=data[id], age=b.updatedAt?Date.now()-b.updatedAt:Infinity;
+    const on=b.isTracking&&age<120000, lost=b.isTracking&&age>=120000;
+    if(on) act++;
+    const st=on?"Running "+(b.speed||0)+" km/h":(lost?"⚠ GPS signal nahi ("+Math.round(age/60000)+" min se)":"Stopped");
+    list+='<div class="flex justify-between py-2 border-b border-slate-700/50"><span>🚌 '+esc(b.name||id)+'</span><span class="'+(on?"text-emerald-400":(lost?"text-rose-400":"text-amber-400"))+'">● '+esc(st)+'</span></div><div class="flex gap-2 pb-2"><button data-eb="'+esc(id)+'" class="pill bg-slate-700 text-white">Naam badlein</button><button data-xb="'+esc(id)+'" class="pill bg-rose-800 text-white">Hatayein</button></div>';
+  });
+  msg("aActive",act);
+  $("busList").innerHTML=list||'<p class="text-slate-400">Koi bus nahi.</p>';
+}
+setInterval(()=>{ if(profile&&profile.role==="admin") busRefresh(); },30000);
+$("rpPdf").onclick=async()=>{
+  const r=await buildReport(); if(!r) return;
+  const w=window.open("","_blank");
+  if(!w){msg("rpMsg","Popup block hai. Allow karke dobara dabayein.");return;}
+  const th=r.rows[0].map(c=>"<th>"+esc(c)+"</th>").join("");
+  const tr=r.rows.slice(1).map(x=>"<tr>"+x.map(c=>"<td>"+esc(c)+"</td>").join("")+"</tr>").join("");
+  w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>Attendance '+esc(r.from)+' to '+esc(r.to)+'</title><style>body{font-family:sans-serif;padding:16px}table{border-collapse:collapse;width:100%;font-size:13px}th,td{border:1px solid #999;padding:4px 6px;text-align:left}th{background:#eee}</style></head><body><h2>TrackSafe - Attendance Report</h2><p>'+esc(r.from)+' se '+esc(r.to)+' tak</p><table><thead><tr>'+th+'</tr></thead><tbody>'+tr+'</tbody></table></body></html>');
+  w.document.close();
+  setTimeout(()=>w.print(),400);
+};
+
 function loadDriver(p){
   if(!p.assignedBusId) return;
   db.ref("schools/"+p.schoolId+"/buses/"+p.assignedBusId).once("value").then(bs=>{
@@ -688,6 +714,11 @@ function startGps(){
   gpsWatchId=navigator.geolocation.watchPosition(pos=>{
     const now=Date.now(); if(now-lastSent<5000) return; lastSent=now;
     r.update({lat:pos.coords.latitude,lng:pos.coords.longitude,speed:pos.coords.speed==null?0:Math.round(pos.coords.speed*3.6),accuracy:Math.round(pos.coords.accuracy),updatedAt:now,isTracking:true});
+    const kmh=pos.coords.speed==null?0:Math.round(pos.coords.speed*3.6);
+    if(kmh>SPEED_LIMIT&&now-lastSpeedAlert>300000){
+      lastSpeedAlert=now;
+      db.ref("schools/"+profile.schoolId+"/alerts").push({type:"SPEED",speed:kmh,busId:profile.assignedBusId,busName:$("dBusName").textContent,driverUid:currentUser.uid,createdAt:now,status:"open",lat:pos.coords.latitude,lng:pos.coords.longitude}).catch(()=>{});
+    }
     msg("gpsMessage","Live Tracking Active: "+new Date().toLocaleTimeString());
   },err=>{msg("gpsMessage","GPS Error: "+err.message);stopGps();},{enableHighAccuracy:true});
   $("gpsStart").disabled=true;$("gpsStop").disabled=false;
@@ -754,6 +785,7 @@ auth.onAuthStateChanged(user=>{
     else if(profile.role==="parent"){showOnly("parentView");loadParent(profile);}
     else if(profile.role==="admin"){showOnly("adminView");loadAdmin(profile);}
     else if(profile.role==="owner"){showOnly("ownerView");loadOwner(profile);}
+    else if(/_off$/.test(String(profile.role))){showOnly("profileError");msg("profileErrorText","Aapka account band kar diya gaya hai. Kripya school se sampark karein.");}
     else{showOnly("profileError");msg("profileErrorText","Role samajh nahi aaya: "+profile.role);}
   }).catch(err=>{log("PROFILE ERROR: "+(err.code||"")+" "+err.message);showOnly("profileError");msg("profileErrorText","Database error: "+err.message);});
 });
