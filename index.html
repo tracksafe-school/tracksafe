@@ -126,7 +126,8 @@ body{background:radial-gradient(1100px 600px at 15% -10%,#0b2a6b 0,#06112b 55%,#
           <input id="npName" class="field" placeholder="Parent ka naam">
           <input id="npEmail" class="field" type="email" placeholder="Parent ka email">
           <input id="npPass" class="field" type="text" placeholder="Password (kam se kam 6 akshar)">
-          <select id="npStudent" class="field"></select>
+          <p class="text-xs text-slate-400">Bachche chunein (ek ya zyada):</p>
+          <div id="npStudent" class="field" style="max-height:160px;overflow:auto"></div>
           <button id="npBtn" class="btn blue w-full">Parent banayein</button>
           <p id="npMsg" class="text-sm text-amber-300"></p>
         </div>
@@ -407,7 +408,7 @@ function loadAdmin(p){
 let adminSchool=null, studentsCache={};
 function renderStudents(s){
   studentsCache=s.val()||{}; const ids=Object.keys(studentsCache); renderAcc();
-  setOpts("npStudent",ids.map(i=>'<option value="'+esc(i)+'">'+esc(studentsCache[i].name||i)+'</option>').join("")||'<option value="">Pehle student jodein</option>');
+  renderNpChecks(ids);
   $("studentList").innerHTML=ids.length?ids.map(id=>{const x=studentsCache[id];
     return '<div class="flex justify-between items-center py-2 border-b border-slate-700/50"><span>🎓 '+esc(x.name||id)+' <span class="text-slate-400">('+esc(((x.className||"")+" "+(x.section||"")).trim())+' · '+esc(x.busId||"-")+')</span></span><button data-qr="'+esc(id)+'" class="pill bg-sky-900 text-sky-200">QR</button> <button data-es="'+esc(id)+'" class="pill bg-slate-700 text-white">Badlein</button> <button data-xs="'+esc(id)+'" class="pill bg-rose-800 text-white">Hatayein</button></div>';
   }).join(""):'<p class="text-slate-400">Abhi koi student nahi.</p>';
@@ -543,11 +544,11 @@ $("ndBtn").onclick=async()=>{
   }catch(e){msg("ndMsg",accErr(e));}
 };
 $("npBtn").onclick=async()=>{
-  const email=$("npEmail").value.trim(), pw=$("npPass").value, sid=$("npStudent").value;
-  if(!email||pw.length<6||!sid){msg("npMsg","Email, password (6+ akshar) aur student chahiye.");return;}
+  const email=$("npEmail").value.trim(), pw=$("npPass").value, sids=Array.from($("npStudent").querySelectorAll("input:checked")).map(i=>i.value);
+  if(!email||pw.length<6||!sids.length){msg("npMsg","Email, password (6+ akshar) aur kam se kam ek bachcha chahiye.");return;}
   msg("npMsg","Ban raha hai...");
   try{
-    const ch={}; ch[sid]=true;
+    const ch={}; sids.forEach(s=>{ch[s]=true;});
     await createAccount("parent",email,pw,{childIds:ch,name:$("npName").value.trim()});
     msg("npMsg","✓ Parent ban gaya. Email: "+email+" — password aapne jo dala wahi hai, ise surakshit tareeke se dein.");
     ["npName","npEmail","npPass"].forEach(i=>$(i).value="");
@@ -706,6 +707,13 @@ $("rpPdf").onclick=async()=>{
   w.document.close();
   setTimeout(()=>w.print(),400);
 };
+
+function renderNpChecks(ids){
+  const el=$("npStudent");
+  const checked=Array.from(el.querySelectorAll("input:checked")).map(i=>i.value);
+  const html=ids.map(i=>'<label class="flex items-center gap-2 py-1 text-sm"><input type="checkbox" value="'+esc(i)+'"'+(checked.indexOf(i)>=0?" checked":"")+'> '+esc(studentsCache[i].name||i)+'</label>').join("")||'<span class="text-slate-400 text-sm">Pehle student jodein</span>';
+  if(el.dataset.h!==html){el.innerHTML=html; el.dataset.h=html;}
+}
 
 function loadDriver(p){
   if(!p.assignedBusId) return;
