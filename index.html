@@ -379,7 +379,7 @@ function loadAdmin(p){
     setOpts("nsBus",ids.map(i=>'<option value="'+esc(i)+'">'+esc(data[i].name||i)+'</option>').join("")||'<option value="">Pehle bus jodein</option>');
     ids.forEach(id=>{
       const b=data[id], on=b.isTracking&&b.updatedAt&&(Date.now()-b.updatedAt<120000); if(on) act++;
-      list+='<div class="flex justify-between py-2 border-b border-slate-700/50"><span>🚌 '+esc(b.name||id)+'</span><span class="'+(on?"text-emerald-400":"text-amber-400")+'">● '+(on?"Running "+(b.speed||0)+" km/h":"Stopped")+'</span></div>';
+      list+='<div class="flex justify-between py-2 border-b border-slate-700/50"><span>🚌 '+esc(b.name||id)+'</span><span class="'+(on?"text-emerald-400":"text-amber-400")+'">● '+(on?"Running "+(b.speed||0)+" km/h":"Stopped")+'</span></div><div class="flex gap-2 pb-2"><button data-eb="'+esc(id)+'" class="pill bg-slate-700 text-white">Naam badlein</button><button data-xb="'+esc(id)+'" class="pill bg-rose-800 text-white">Hatayein</button></div>';
       if(amap&&typeof b.lat==="number"&&typeof b.lng==="number"){
         const pt=[b.lat,b.lng];
         if(!aMarkers[id]) aMarkers[id]=L.marker(pt).addTo(amap).bindPopup(esc(b.name||id)); else aMarkers[id].setLatLng(pt);
@@ -408,10 +408,34 @@ function renderStudents(s){
   studentsCache=s.val()||{}; const ids=Object.keys(studentsCache); renderAcc();
   setOpts("npStudent",ids.map(i=>'<option value="'+esc(i)+'">'+esc(studentsCache[i].name||i)+'</option>').join("")||'<option value="">Pehle student jodein</option>');
   $("studentList").innerHTML=ids.length?ids.map(id=>{const x=studentsCache[id];
-    return '<div class="flex justify-between items-center py-2 border-b border-slate-700/50"><span>🎓 '+esc(x.name||id)+' <span class="text-slate-400">('+esc(((x.className||"")+" "+(x.section||"")).trim())+' · '+esc(x.busId||"-")+')</span></span><button data-qr="'+esc(id)+'" class="pill bg-sky-900 text-sky-200">QR</button></div>';
+    return '<div class="flex justify-between items-center py-2 border-b border-slate-700/50"><span>🎓 '+esc(x.name||id)+' <span class="text-slate-400">('+esc(((x.className||"")+" "+(x.section||"")).trim())+' · '+esc(x.busId||"-")+')</span></span><button data-qr="'+esc(id)+'" class="pill bg-sky-900 text-sky-200">QR</button> <button data-es="'+esc(id)+'" class="pill bg-slate-700 text-white">Badlein</button> <button data-xs="'+esc(id)+'" class="pill bg-rose-800 text-white">Hatayein</button></div>';
   }).join(""):'<p class="text-slate-400">Abhi koi student nahi.</p>';
 }
-$("studentList").onclick=e=>{const id=e.target.dataset&&e.target.dataset.qr; if(id) showQr(id);};
+$("studentList").onclick=async e=>{
+  const d=e.target.dataset||{};
+  if(d.qr){showQr(d.qr);return;}
+  const id=d.es||d.xs; if(!id) return;
+  const x=studentsCache[id]; if(!x) return;
+  const base="schools/"+adminSchool;
+  try{
+    if(d.es){
+      const name=prompt("Naam",x.name||""); if(name===null) return;
+      const cls=prompt("Class",x.className||""); if(cls===null) return;
+      const sec=prompt("Section",x.section||""); if(sec===null) return;
+      const bus=prompt("Bus ID ("+Object.keys(busNames).join(", ")+")",x.busId||""); if(bus===null) return;
+      if(!name.trim()||!busNames[bus.trim()]){alert("Naam aur sahi Bus ID chahiye.");return;}
+      const up={};
+      up["students/"+id+"/name"]=name.trim(); up["students/"+id+"/className"]=cls.trim();
+      up["students/"+id+"/section"]=sec.trim(); up["students/"+id+"/busId"]=bus.trim();
+      if(x.qrToken) up["qrTokens/"+x.qrToken+"/busId"]=bus.trim();
+      await db.ref(base).update(up);
+    }else{
+      if(!confirm("Is bachche ko hatana hai? Uska QR card bhi band ho jayega.")) return;
+      const up={}; up["students/"+id]=null; if(x.qrToken) up["qrTokens/"+x.qrToken]=null;
+      await db.ref(base).update(up);
+    }
+  }catch(err){alert("Error: "+err.message);}
+};
 function showQr(id){
   const x=studentsCache[id];
   if(!x||!x.qrToken){alert("Is student ka QR token nahi mila.");return;}
@@ -428,7 +452,7 @@ $("nsBtn").onclick=async()=>{
   if(!name||!bus){msg("nsMsg","Naam aur bus dono chahiye.");return;}
   const id="stu"+Date.now().toString(36), token=newToken(), upd={};
   const rec={name,className:$("nsClass").value.trim(),section:$("nsSec").value.trim(),busId:bus,qrToken:token};
-  upd["students/"+id]=rec; upd["qrTokens/"+token]={studentId:id};
+  upd["students/"+id]=rec; upd["qrTokens/"+token]={studentId:id,busId:bus};
   try{
     await db.ref("schools/"+adminSchool).update(upd);
     msg("nsMsg","✓ Student add ho gaya"); studentsCache[id]=rec; showQr(id);
@@ -513,7 +537,7 @@ $("ndBtn").onclick=async()=>{
   msg("ndMsg","Ban raha hai...");
   try{
     await createAccount("driver",email,pw,{assignedBusId:bus,name:$("ndName").value.trim()});
-    msg("ndMsg","✓ Driver ban gaya. Email: "+email+" Password: "+pw);
+    msg("ndMsg","✓ Driver ban gaya. Email: "+email+" — password aapne jo dala wahi hai, ise surakshit tareeke se dein.");
     ["ndName","ndEmail","ndPass"].forEach(i=>$(i).value="");
   }catch(e){msg("ndMsg",accErr(e));}
 };
@@ -524,7 +548,7 @@ $("npBtn").onclick=async()=>{
   try{
     const ch={}; ch[sid]=true;
     await createAccount("parent",email,pw,{childIds:ch,name:$("npName").value.trim()});
-    msg("npMsg","✓ Parent ban gaya. Email: "+email+" Password: "+pw);
+    msg("npMsg","✓ Parent ban gaya. Email: "+email+" — password aapne jo dala wahi hai, ise surakshit tareeke se dein.");
     ["npName","npEmail","npPass"].forEach(i=>$(i).value="");
   }catch(e){msg("npMsg",accErr(e));}
 };
@@ -548,7 +572,7 @@ $("nschBtn").onclick=async()=>{
     await ref.set({name:name,createdAt:Date.now()});
     try{ await createAccount("admin",email,pw,{schoolId:id}); }
     catch(e){ await ref.remove().catch(()=>{}); throw e; }
-    msg("nschMsg","✓ School ban gaya. Admin: "+email+" Password: "+pw);
+    msg("nschMsg","✓ School ban gaya. Admin: "+email+" — password aapne jo dala wahi hai, ise surakshit tareeke se dein.");
     ["nschId","nschName","nschEmail","nschPass"].forEach(i=>$(i).value="");
   }catch(e){msg("nschMsg",accErr(e));}
 };
@@ -562,13 +586,17 @@ async function buildReport(){
   const from=$("rpFrom").value, to=$("rpTo").value;
   if(!from||!to||from>to){msg("rpMsg","Sahi tarikh chunein (Se, Tak se pehle ho).");return null;}
   msg("rpMsg","Report ban rahi hai...");
-  const rows=[["Date","Student","Class","Section","Bus","Status","Time"]];
+  const rows=[["Date","Student","Class","Section","Bus","Boarded","Dropped"]];
   try{
     for(const k of dateKeys(from,to)){
       const v=(await db.ref("schools/"+adminSchool+"/attendance/"+k).once("value")).val()||{};
       Object.keys(v).forEach(sid=>{
         const a=v[sid], s=studentsCache[sid]||{};
-        rows.push([k,s.name||sid,s.className||"",s.section||"",a.busId||s.busId||"",a.status||"",a.updatedAt?new Date(a.updatedAt).toLocaleTimeString():""]);
+        const evs=Object.keys(a.events||{}).map(x=>a.events[x]).sort((x,y)=>x.at-y.at);
+        let bo="",dr="";
+        evs.forEach(ev=>{const t=new Date(ev.at).toLocaleTimeString(); if(ev.status==="boarded"&&!bo) bo=t; if(ev.status==="dropped") dr=t;});
+        if(!evs.length&&a.updatedAt){const t=new Date(a.updatedAt).toLocaleTimeString(); if(a.status==="boarded") bo=t; else if(a.status==="dropped") dr=t;}
+        rows.push([k,s.name||sid,s.className||"",s.section||"",a.busId||s.busId||"",bo,dr]);
       });
     }
   }catch(e){msg("rpMsg","Error: "+e.message);return null;}
@@ -627,6 +655,24 @@ $("accList").onclick=async e=>{
   }catch(err){msg("accMsg","Error: "+err.message);}
 };
 
+$("busList").onclick=async e=>{
+  const d=e.target.dataset||{}; const id=d.eb||d.xb; if(!id) return;
+  const ref=db.ref("schools/"+adminSchool+"/buses/"+id);
+  try{
+    if(d.eb){
+      const nm=prompt("Bus ka naam",busNames[id]||""); if(nm===null||!nm.trim()) return;
+      const rg=prompt("Registration number (nahi badalna to khali chhodein)",""); if(rg===null) return;
+      const up={name:nm.trim()}; if(rg.trim()) up.registrationNumber=rg.trim();
+      await ref.update(up);
+    }else{
+      const used=Object.keys(studentsCache).some(s=>studentsCache[s].busId===id)||Object.keys(accCache).some(u=>accCache[u].assignedBusId===id);
+      if(used){alert("Is bus par bacche ya driver juda hai. Pehle unhe doosri bus par lagayein.");return;}
+      if(!confirm("Is bus ko hatana hai?")) return;
+      await ref.remove();
+    }
+  }catch(err){alert("Error: "+err.message);}
+};
+
 function loadDriver(p){
   if(!p.assignedBusId) return;
   db.ref("schools/"+p.schoolId+"/buses/"+p.assignedBusId).once("value").then(bs=>{
@@ -659,8 +705,15 @@ async function processQr(token){
   try{
     const snap=await db.ref("schools/"+profile.schoolId+"/qrTokens/"+token.trim()).once("value");
     if(!snap.exists()) throw new Error("Invalid Card: Token nahi mila.");
-    const sid=snap.val().studentId;
-    await db.ref("schools/"+profile.schoolId+"/attendance/"+todayKey()+"/"+sid).set({studentId:sid,status:action,busId:profile.assignedBusId,updatedAt:Date.now(),scannedBy:currentUser.uid});
+    const tk=snap.val(), sid=tk.studentId;
+    if(tk.busId&&tk.busId!==profile.assignedBusId) throw new Error("Ye bachcha is bus ka nahi hai.");
+    const ref=db.ref("schools/"+profile.schoolId+"/attendance/"+todayKey()+"/"+sid);
+    const cur=(await ref.once("value")).val();
+    if(cur&&cur.status===action) throw new Error("Pehle se darj hai ("+niceTime(cur.updatedAt)+").");
+    const now=Date.now(), ek=ref.child("events").push().key;
+    const up={studentId:sid,status:action,busId:profile.assignedBusId,updatedAt:now,scannedBy:currentUser.uid};
+    up["events/"+ek]={status:action,at:now,by:currentUser.uid};
+    await ref.update(up);
     feedback("✓ Marked "+action.toUpperCase(),false);
     if(navigator.vibrate) navigator.vibrate(100);
   }catch(e){feedback(e.message,true);}
