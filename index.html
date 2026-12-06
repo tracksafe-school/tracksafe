@@ -715,6 +715,22 @@ function renderNpChecks(ids){
   if(el.dataset.h!==html){el.innerHTML=html; el.dataset.h=html;}
 }
 
+function startSession(uid,role){
+  if(role!=="driver"&&role!=="admin") return;
+  const mine=Array.from(crypto.getRandomValues(new Uint8Array(12)),b=>b.toString(16).padStart(2,"0")).join("");
+  const r=db.ref("users/"+uid+"/session");
+  r.set(mine).then(()=>{
+    r.on("value",s=>{
+      if(s.val()&&s.val()!==mine){
+        r.off();
+        alert("Is account se dusre phone par login ho gaya hai. Yahan se logout ho raha hai.");
+        auth.signOut();
+      }
+    });
+    listeners.push(r);
+  }).catch(e=>log("ERROR: session "+e.message));
+}
+
 function loadDriver(p){
   if(!p.assignedBusId) return;
   db.ref("schools/"+p.schoolId+"/buses/"+p.assignedBusId).once("value").then(bs=>{
@@ -795,7 +811,7 @@ auth.onAuthStateChanged(user=>{
   const wait=new Promise((_,rej)=>setTimeout(()=>rej(new Error("TIMEOUT: 10 sec me profile nahi aayi")),10000));
   Promise.race([read,wait]).then(snap=>{
     if(!snap.exists()){showOnly("profileError");msg("profileErrorText","UID ("+user.uid+") ka record database me nahi mila!");return;}
-    profile=snap.val();
+    profile=snap.val(); startSession(user.uid,profile.role);
     msg("subtitle",String(profile.role||"").toUpperCase()+" PORTAL");
     if(profile.role==="driver"){showOnly("driverView");loadDriver(profile);}
     else if(profile.role==="parent"){showOnly("parentView");loadParent(profile);}
