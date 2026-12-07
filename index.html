@@ -41,22 +41,23 @@ body{background:radial-gradient(1100px 600px at 15% -10%,#0b2a6b 0,#06112b 55%,#
     </div>
   </div>
   <div class="flex items-center gap-2">
+    <select id="langSel" class="field" style="width:auto;padding:5px 8px;font-size:12px"></select>
     <span id="authBadge" class="pill bg-slate-800 text-slate-300">Logged out</span>
-    <button id="logoutBtn" class="btn red hidden text-sm">Logout</button>
+    <button id="logoutBtn" class="btn red hidden text-sm" data-i18n="logout">Logout</button>
   </div>
 </header>
 
 <main class="max-w-5xl mx-auto p-4 space-y-4 pb-24">
 
   <section id="loginView" class="card max-w-md mx-auto p-6 space-y-3 mt-6">
-    <h1 class="text-2xl font-black">Welcome Back</h1>
-    <p class="text-sm text-slate-400">Smart Tracking · Safer Journey · Better Tomorrow</p>
-    <label class="block text-sm">Email<input id="email" class="field mt-1" type="email"></label>
-    <label class="block text-sm">Password<input id="password" class="field mt-1" type="password"></label>
-    <button id="loginBtn" class="btn blue w-full">Login</button>
+    <h1 class="text-2xl font-black" data-i18n="welcome">Welcome Back</h1>
+    <p class="text-sm text-slate-400" data-i18n="login_sub">Smart Tracking · Safer Journey · Better Tomorrow</p>
+    <label class="block text-sm"><span data-i18n="email">Email</span><input id="email" class="field mt-1" type="email"></label>
+    <label class="block text-sm"><span data-i18n="password">Password</span><input id="password" class="field mt-1" type="password"></label>
+    <button id="loginBtn" class="btn blue w-full" data-i18n="login">Login</button>
     <p id="loginMsg" class="text-sm text-amber-300"></p>
-    <button id="forgotBtn" type="button" class="text-sm text-sky-300 underline">Password bhool gaye?</button>
-    <a href="privacy.html" class="block text-xs text-slate-400 underline">Privacy Policy</a>
+    <button id="forgotBtn" type="button" class="text-sm text-sky-300 underline" data-i18n="forgot">Forgot password?</button>
+    <a href="privacy.html" class="block text-xs text-slate-400 underline" data-i18n="privacy">Privacy Policy</a>
   </section>
 
   <section id="profileError" class="card hidden p-5">
@@ -201,9 +202,9 @@ body{background:radial-gradient(1100px 600px at 15% -10%,#0b2a6b 0,#06112b 55%,#
 
   <section id="parentView" class="hidden space-y-4">
     <div class="rounded-2xl p-5" style="background:linear-gradient(135deg,#1d4ed8,#2563eb)">
-      <p class="text-xs font-bold uppercase text-sky-100">Parent App</p>
-      <h2 class="text-xl font-black">Mere bachche ki bus</h2>
-      <button id="notifBtn" class="btn w-full mt-3" style="background:#fff;color:#1d4ed8">🔔 Notifications chalu karein</button>
+      <p class="text-xs font-bold uppercase text-sky-100" data-i18n="parent_app">Parent App</p>
+      <h2 class="text-xl font-black" data-i18n="my_bus">My child's bus</h2>
+      <button id="notifBtn" class="btn w-full mt-3" style="background:#fff;color:#1d4ed8" data-i18n="notif_btn">🔔 Turn on notifications</button>
     </div>
     <div class="light p-4">
       <div class="flex justify-between items-center">
@@ -211,19 +212,19 @@ body{background:radial-gradient(1100px 600px at 15% -10%,#0b2a6b 0,#06112b 55%,#
         <span id="parentTripState" class="pill bg-slate-200 text-slate-700">Waiting</span>
       </div>
       <div class="grid grid-cols-3 gap-2 mt-3 text-center">
-        <div class="bg-white rounded-xl p-3"><p class="text-xs text-slate-500">Bus</p><p id="pBusName" class="font-bold">—</p></div>
-        <div class="bg-white rounded-xl p-3"><p class="text-xs text-slate-500">Speed</p><p id="pSpeed" class="font-bold">—</p></div>
-        <div class="bg-white rounded-xl p-3"><p class="text-xs text-slate-500">GPS</p><p id="pGpsStatus" class="font-bold">—</p></div>
+        <div class="bg-white rounded-xl p-3"><p class="text-xs text-slate-500" data-i18n="bus">Bus</p><p id="pBusName" class="font-bold">—</p></div>
+        <div class="bg-white rounded-xl p-3"><p class="text-xs text-slate-500" data-i18n="speed">Speed</p><p id="pSpeed" class="font-bold">—</p></div>
+        <div class="bg-white rounded-xl p-3"><p class="text-xs text-slate-500" data-i18n="gps">GPS</p><p id="pGpsStatus" class="font-bold">—</p></div>
       </div>
     </div>
     <div class="light p-3">
-      <div class="flex justify-between items-center px-1 mb-2"><h3 class="font-bold">Bus Live Location</h3><button id="recenterBtn" class="text-xs bg-slate-200 px-3 py-1 rounded">Recenter</button></div>
+      <div class="flex justify-between items-center px-1 mb-2"><h3 class="font-bold" data-i18n="live_loc">Bus Live Location</h3><button id="recenterBtn" class="text-xs bg-slate-200 px-3 py-1 rounded" data-i18n="recenter">Recenter</button></div>
       <div id="map" class="map"></div>
-      <p id="mapMessage" class="text-xs text-slate-500 mt-2">Bus location loading...</p>
+      <p id="mapMessage" class="text-xs text-slate-500 mt-2" data-i18n="loc_loading">Loading bus location...</p>
     </div>
     <div class="light p-4">
-      <h3 class="font-bold mb-2">Journey Status</h3>
-      <p id="pAttendance" class="font-semibold">Abhi tak scan nahi hua</p>
+      <h3 class="font-bold mb-2" data-i18n="journey">Journey Status</h3>
+      <p id="pAttendance" class="font-semibold" data-i18n="not_scanned">Not scanned yet</p>
       <p id="pAttTime" class="text-sm text-slate-500"></p>
     
     </div>
@@ -231,28 +232,28 @@ body{background:radial-gradient(1100px 600px at 15% -10%,#0b2a6b 0,#06112b 55%,#
 
   <section id="driverView" class="hidden space-y-4">
     <div class="rounded-2xl p-5" style="background:linear-gradient(135deg,#047857,#16a34a)">
-      <p class="text-xs font-bold uppercase text-emerald-100">Driver App</p>
-      <h2 id="dBusName" class="text-xl font-black">Assigned Bus</h2>
+      <p class="text-xs font-bold uppercase text-emerald-100" data-i18n="driver_app">Driver App</p>
+      <h2 id="dBusName" class="text-xl font-black" data-i18n="assigned">Assigned Bus</h2>
       <span id="wakeLockBadge" class="pill bg-emerald-900/60 text-emerald-100 mt-1">Screen Sleep Active</span>
     </div>
     <div class="light p-4 space-y-3">
       <div class="flex gap-2">
-        <button id="gpsStart" class="btn green flex-1 disabled:opacity-40">▶ Start Trip (GPS)</button>
-        <button id="gpsStop" class="btn red flex-1 disabled:opacity-40" disabled>■ End Trip</button>
+        <button id="gpsStart" class="btn green flex-1 disabled:opacity-40" data-i18n="start_trip">▶ Start Trip (GPS)</button>
+        <button id="gpsStop" class="btn red flex-1 disabled:opacity-40" disabled data-i18n="end_trip">■ End Trip</button>
       </div>
-      <p id="gpsMessage" class="text-sm text-slate-500">GPS band hai.</p>
-      <button id="sosBtn" class="btn red w-full text-lg">🚨 EMERGENCY SOS</button>
+      <p id="gpsMessage" class="text-sm text-slate-500" data-i18n="gps_off">GPS is off.</p>
+      <button id="sosBtn" class="btn red w-full text-lg" data-i18n="sos">🚨 EMERGENCY SOS</button>
       <p id="sosMsg" class="text-sm font-semibold"></p>
     </div>
     <div class="light p-4 space-y-3">
-      <h3 class="font-bold">QR Attendance</h3>
+      <h3 class="font-bold" data-i18n="qr_att">QR Attendance</h3>
       <div class="flex gap-2">
-        <button id="actionBoard" class="btn green flex-1 ring-2 ring-emerald-400">Mark Boarding</button>
-        <button id="actionDrop" class="btn red flex-1 opacity-60">Mark Drop</button>
+        <button id="actionBoard" class="btn green flex-1 ring-2 ring-emerald-400" data-i18n="mark_board">Mark Boarding</button>
+        <button id="actionDrop" class="btn red flex-1 opacity-60" data-i18n="mark_drop">Mark Drop</button>
       </div>
       <div class="flex gap-2">
-        <button id="scanStart" class="btn blue flex-1 disabled:opacity-40">Start Scanner</button>
-        <button id="scanStop" class="btn red flex-1 disabled:opacity-40" disabled>Stop Scanner</button>
+        <button id="scanStart" class="btn blue flex-1 disabled:opacity-40" data-i18n="start_scan">Start Scanner</button>
+        <button id="scanStop" class="btn red flex-1 disabled:opacity-40" disabled data-i18n="stop_scan">Stop Scanner</button>
       </div>
       <div id="reader" class="max-w-md mx-auto overflow-hidden rounded-xl"></div>
       <div id="scanFeedback" class="p-3 rounded-lg text-sm font-semibold text-center hidden"></div>
@@ -268,6 +269,26 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">"
 function log(t){ const d=$("dbg"); d.textContent += "\n"+t; if(/ERROR|TIMEOUT/i.test(t)) d.style.display="block"; d.scrollTop=d.scrollHeight; }
 window.addEventListener("error", e => log("JS ERROR: "+e.message));
 window.addEventListener("unhandledrejection", e => log("ERROR: "+((e.reason&&e.reason.message)||e.reason)));
+
+const I18N={
+en:{logout:"Logout",logged_out:"Logged out",online:"Online",welcome:"Welcome Back",login_sub:"Smart Tracking · Safer Journey · Better Tomorrow",email:"Email",password:"Password",login:"Login",forgot:"Forgot password?",privacy:"Privacy Policy",fill_both:"Please enter both email and password.",logging_in:"Logging in...",login_failed:"Login failed: ",parent_app:"Parent App",my_bus:"My child's bus",notif_btn:"🔔 Turn on notifications",notif_on:"🔔 Notifications are on",bus:"Bus",speed:"Speed",gps:"GPS",live_loc:"Bus Live Location",recenter:"Recenter",loc_loading:"Loading bus location...",journey:"Journey Status",not_scanned:"Not scanned yet",boarded:"✅ Boarded the bus",dropped:"🏠 Got off the bus",trip_active:"Trip Active",trip_inactive:"Trip Inactive",offline:"Offline",driver_app:"Driver App",assigned:"Assigned Bus",start_trip:"▶ Start Trip (GPS)",end_trip:"■ End Trip",gps_off:"GPS is off.",live_tracking:"Live tracking active: ",sos:"🚨 EMERGENCY SOS",sos_confirm:"Send Emergency SOS? The school admin will be alerted immediately.",sos_sending:"Sending SOS...",sos_sent:"✓ SOS sent to admin",qr_att:"QR Attendance",mark_board:"Mark Boarding",mark_drop:"Mark Drop",start_scan:"Start Scanner",stop_scan:"Stop Scanner",bus_update:"Bus Update",trip_started:"The bus trip has started 🚌",trip_ended:"The bus trip has ended",n_boarded:"Boarded the bus",n_dropped:"Got off the bus"},
+hi:{logout:"लॉगआउट",logged_out:"लॉग आउट",online:"ऑनलाइन",welcome:"वापसी पर स्वागत है",login_sub:"स्मार्ट ट्रैकिंग · सुरक्षित सफ़र · बेहतर कल",email:"ईमेल",password:"पासवर्ड",login:"लॉगिन",forgot:"पासवर्ड भूल गए?",privacy:"गोपनीयता नीति",fill_both:"कृपया ईमेल और पासवर्ड दोनों डालें।",logging_in:"लॉगिन हो रहा है...",login_failed:"लॉगिन नहीं हुआ: ",parent_app:"पैरेंट ऐप",my_bus:"मेरे बच्चे की बस",notif_btn:"🔔 सूचनाएँ चालू करें",notif_on:"🔔 सूचनाएँ चालू हैं",bus:"बस",speed:"रफ़्तार",gps:"GPS",live_loc:"बस की लाइव लोकेशन",recenter:"बस पर लौटें",loc_loading:"बस की लोकेशन आ रही है...",journey:"यात्रा की स्थिति",not_scanned:"अभी तक स्कैन नहीं हुआ",boarded:"✅ बस में चढ़ गया",dropped:"🏠 बस से उतर गया",trip_active:"ट्रिप चालू",trip_inactive:"ट्रिप बंद",offline:"ऑफ़लाइन",driver_app:"ड्राइवर ऐप",assigned:"आपकी बस",start_trip:"▶ ट्रिप शुरू करें (GPS)",end_trip:"■ ट्रिप ख़त्म करें",gps_off:"GPS बंद है।",live_tracking:"लाइव ट्रैकिंग चालू: ",sos:"🚨 आपातकालीन SOS",sos_confirm:"आपातकालीन SOS भेजना है? एडमिन को तुरंत अलर्ट जाएगा।",sos_sending:"SOS भेजा जा रहा है...",sos_sent:"✓ SOS एडमिन को भेज दिया गया",qr_att:"QR अटेंडेंस",mark_board:"चढ़ना दर्ज करें",mark_drop:"उतरना दर्ज करें",start_scan:"स्कैनर शुरू करें",stop_scan:"स्कैनर बंद करें",bus_update:"बस की सूचना",trip_started:"बस का ट्रिप शुरू हो गया 🚌",trip_ended:"बस का ट्रिप ख़त्म हो गया",n_boarded:"बस में चढ़ा",n_dropped:"बस से उतरा"},
+bn:{logout:"লগআউট",logged_out:"লগ আউট",online:"অনলাইন",welcome:"আবার স্বাগতম",login_sub:"স্মার্ট ট্র্যাকিং · নিরাপদ যাত্রা · ভালো আগামীকাল",email:"ইমেইল",password:"পাসওয়ার্ড",login:"লগইন",forgot:"পাসওয়ার্ড ভুলে গেছেন?",privacy:"গোপনীয়তা নীতি",fill_both:"অনুগ্রহ করে ইমেইল ও পাসওয়ার্ড দুটোই দিন।",logging_in:"লগইন হচ্ছে...",login_failed:"লগইন হয়নি: ",parent_app:"অভিভাবক অ্যাপ",my_bus:"আমার সন্তানের বাস",notif_btn:"🔔 বিজ্ঞপ্তি চালু করুন",notif_on:"🔔 বিজ্ঞপ্তি চালু আছে",bus:"বাস",speed:"গতি",gps:"GPS",live_loc:"বাসের লাইভ অবস্থান",recenter:"বাসে ফিরুন",loc_loading:"বাসের অবস্থান আসছে...",journey:"যাত্রার অবস্থা",not_scanned:"এখনও স্ক্যান হয়নি",boarded:"✅ বাসে উঠেছে",dropped:"🏠 বাস থেকে নেমেছে",trip_active:"ট্রিপ চালু",trip_inactive:"ট্রিপ বন্ধ",offline:"অফলাইন",driver_app:"চালক অ্যাপ",assigned:"আপনার বাস",start_trip:"▶ ট্রিপ শুরু করুন (GPS)",end_trip:"■ ট্রিপ শেষ করুন",gps_off:"GPS বন্ধ আছে।",live_tracking:"লাইভ ট্র্যাকিং চালু: ",sos:"🚨 জরুরি SOS",sos_confirm:"জরুরি SOS পাঠাবেন? অ্যাডমিন সঙ্গে সঙ্গে সতর্কবার্তা পাবেন।",sos_sending:"SOS পাঠানো হচ্ছে...",sos_sent:"✓ SOS অ্যাডমিনকে পাঠানো হয়েছে",qr_att:"QR হাজিরা",mark_board:"ওঠা নথিভুক্ত করুন",mark_drop:"নামা নথিভুক্ত করুন",start_scan:"স্ক্যানার চালু করুন",stop_scan:"স্ক্যানার বন্ধ করুন",bus_update:"বাসের খবর",trip_started:"বাসের ট্রিপ শুরু হয়েছে 🚌",trip_ended:"বাসের ট্রিপ শেষ হয়েছে",n_boarded:"বাসে উঠেছে",n_dropped:"বাস থেকে নেমেছে"},
+mr:{logout:"लॉगआउट",logged_out:"लॉग आउट",online:"ऑनलाइन",welcome:"पुन्हा स्वागत आहे",login_sub:"स्मार्ट ट्रॅकिंग · सुरक्षित प्रवास · चांगला उद्या",email:"ईमेल",password:"पासवर्ड",login:"लॉगिन",forgot:"पासवर्ड विसरलात?",privacy:"गोपनीयता धोरण",fill_both:"कृपया ईमेल आणि पासवर्ड दोन्ही टाका.",logging_in:"लॉगिन होत आहे...",login_failed:"लॉगिन झाले नाही: ",parent_app:"पालक ॲप",my_bus:"माझ्या मुलाची बस",notif_btn:"🔔 सूचना सुरू करा",notif_on:"🔔 सूचना सुरू आहेत",bus:"बस",speed:"वेग",gps:"GPS",live_loc:"बसचे लाइव्ह स्थान",recenter:"बसकडे परत",loc_loading:"बसचे स्थान येत आहे...",journey:"प्रवासाची स्थिती",not_scanned:"अजून स्कॅन झाले नाही",boarded:"✅ बसमध्ये चढला",dropped:"🏠 बसमधून उतरला",trip_active:"ट्रिप सुरू",trip_inactive:"ट्रिप बंद",offline:"ऑफलाइन",driver_app:"चालक ॲप",assigned:"तुमची बस",start_trip:"▶ ट्रिप सुरू करा (GPS)",end_trip:"■ ट्रिप संपवा",gps_off:"GPS बंद आहे.",live_tracking:"लाइव्ह ट्रॅकिंग सुरू: ",sos:"🚨 आणीबाणी SOS",sos_confirm:"आणीबाणी SOS पाठवायचा आहे का? अ‍ॅडमिनला लगेच सूचना जाईल.",sos_sending:"SOS पाठवला जात आहे...",sos_sent:"✓ SOS अ‍ॅडमिनला पाठवला",qr_att:"QR उपस्थिती",mark_board:"चढणे नोंदवा",mark_drop:"उतरणे नोंदवा",start_scan:"स्कॅनर सुरू करा",stop_scan:"स्कॅनर बंद करा",bus_update:"बस अपडेट",trip_started:"बसची ट्रिप सुरू झाली 🚌",trip_ended:"बसची ट्रिप संपली",n_boarded:"बसमध्ये चढला",n_dropped:"बसमधून उतरला"}
+};
+const LANGS={en:"English",hi:"हिंदी",bn:"বাংলা",mr:"मराठी"};
+let lang="hi"; try{lang=localStorage.getItem("ts_lang")||"hi";}catch(e){}
+if(!I18N[lang]) lang="hi";
+function T(k){return (I18N[lang]&&I18N[lang][k])||I18N.en[k]||k;}
+function applyLang(){
+  document.documentElement.lang=lang; document.documentElement.dir=(lang==="ur")?"rtl":"ltr";
+  document.querySelectorAll("[data-i18n]").forEach(el=>{el.textContent=T(el.dataset.i18n);});
+  if("Notification" in window&&Notification.permission==="granted") $("notifBtn").textContent=T("notif_on");
+  $("langSel").value=lang;
+}
+$("langSel").innerHTML=Object.keys(LANGS).map(k=>'<option value="'+k+'">'+LANGS[k]+'</option>').join("");
+$("langSel").onchange=()=>{lang=$("langSel").value; try{localStorage.setItem("ts_lang",lang);}catch(e){} applyLang();};
+applyLang();
 
 firebase.initializeApp({
   apiKey:"AIzaSyBrTX_WgPIIMcHEXQiQhvXRNXO_1xzd6gY",
@@ -313,10 +334,10 @@ function watchBus(schoolId,busId){
     msg("pBusName",bus.name||busId);
     msg("pSpeed",(typeof bus.speed==="number"?bus.speed:0)+" km/h");
     const on=bus.isTracking&&bus.updatedAt&&(Date.now()-bus.updatedAt<120000);
-    msg("pGpsStatus",on?"Online":"Offline");
-    if(prevTrip!==undefined&&prevTrip!==on) notify("Bus Update",on?"Bus ka trip shuru ho gaya 🚌":"Bus ka trip khatam ho gaya");
+    msg("pGpsStatus",on?T("online"):T("offline"));
+    if(prevTrip!==undefined&&prevTrip!==on) notify(T("bus_update"),on?T("trip_started"):T("trip_ended"));
     prevTrip=on;
-    const t=$("parentTripState"); t.textContent=on?"Trip Active":"Trip Inactive";
+    const t=$("parentTripState"); t.textContent=on?T("trip_active"):T("trip_inactive");
     t.className="pill "+(on?"bg-emerald-100 text-emerald-700":"bg-slate-200 text-slate-700");
     updateMap(bus);
   });
@@ -325,7 +346,7 @@ function watchBus(schoolId,busId){
 function loadParent(p){
   prevAtt=undefined; prevTrip=undefined;
   if("Notification" in window&&Notification.permission==="granted"){
-    msg("notifBtn","🔔 Notifications chalu hain");
+    msg("notifBtn",T("notif_on"));
     if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").then(r=>{swReg=r;}).catch(()=>{});
   }
   const ids=p.childIds&&Object.keys(p.childIds).filter(k=>p.childIds[k]);
@@ -333,19 +354,19 @@ function loadParent(p){
   const sel=$("childSelect");
   const open=sid=>{
     clearListeners(); prevAtt=undefined; prevTrip=undefined;
-    msg("pAttendance","Abhi tak scan nahi hua"); msg("pAttTime","");
+    msg("pAttendance",T("not_scanned")); msg("pAttTime","");
     db.ref("schools/"+p.schoolId+"/students/"+sid).once("value").then(ss=>{
       if(ss.exists()){const s=ss.val();msg("pStudentName",s.name||sid);msg("pStudentMeta",((s.className||"")+" "+(s.section||"")).trim()||"Student");watchBus(p.schoolId,s.busId);}
     });
     const a=db.ref("schools/"+p.schoolId+"/attendance/"+todayKey()+"/"+sid);
     a.on("value",snap=>{
       const v=snap.val();
-      if(v&&v.status==="boarded") msg("pAttendance","✅ Bus mein chadh gaya (Boarded)");
-      else if(v&&v.status==="dropped") msg("pAttendance","🏠 Utar gaya (Dropped)");
-      else msg("pAttendance","Abhi tak scan nahi hua");
+      if(v&&v.status==="boarded") msg("pAttendance",T("boarded"));
+      else if(v&&v.status==="dropped") msg("pAttendance",T("dropped"));
+      else msg("pAttendance",T("not_scanned"));
       msg("pAttTime",v&&v.updatedAt?"Time: "+niceTime(v.updatedAt):"");
       const st=(v&&v.status)||null;
-      if(prevAtt!==undefined&&prevAtt!==st&&st) notify(st==="boarded"?"Bus mein chadha":"Bus se utra",($("pStudentName").textContent||"Bachcha")+" — "+niceTime(v.updatedAt));
+      if(prevAtt!==undefined&&prevAtt!==st&&st) notify(st==="boarded"?T("n_boarded"):T("n_dropped"),($("pStudentName").textContent||"Bachcha")+" — "+niceTime(v.updatedAt));
       prevAtt=st;
     });
     listeners.push(a);
@@ -486,14 +507,14 @@ $("alertList").onclick=e=>{
 };
 $("sosBtn").onclick=()=>{
   if(!profile||!profile.assignedBusId) return;
-  if(!confirm("Emergency SOS bhejna hai? Admin ko turant alert jayega.")) return;
+  if(!confirm(T("sos_confirm"))) return;
   const send=async(lat,lng)=>{
     const rec={type:"SOS",busId:profile.assignedBusId,busName:$("dBusName").textContent,driverUid:currentUser.uid,createdAt:Date.now(),status:"open"};
     if(typeof lat==="number"){rec.lat=lat;rec.lng=lng;}
-    try{await db.ref("schools/"+profile.schoolId+"/alerts").push(rec);msg("sosMsg","✓ SOS admin ko bhej diya gaya");}
+    try{await db.ref("schools/"+profile.schoolId+"/alerts").push(rec);msg("sosMsg",T("sos_sent"));}
     catch(e){msg("sosMsg","Error: "+e.message);}
   };
-  msg("sosMsg","SOS bheja ja raha hai...");
+  msg("sosMsg",T("sos_sending"));
   if(navigator.geolocation) navigator.geolocation.getCurrentPosition(p=>send(p.coords.latitude,p.coords.longitude),()=>send(),{timeout:5000,maximumAge:30000});
   else send();
 };
@@ -517,7 +538,7 @@ $("notifBtn").onclick=async()=>{
   const r=await Notification.requestPermission();
   if(r==="granted"){
     try{swReg=await navigator.serviceWorker.register("sw.js");}catch(e){}
-    msg("notifBtn","🔔 Notifications chalu hain"); notify("TrackSafe","Notifications chalu ho gaye");
+    msg("notifBtn",T("notif_on")); notify("TrackSafe","Notifications chalu ho gaye");
   }else msg("notifBtn","Permission nahi mili");
 };
 
@@ -794,7 +815,7 @@ function startGps(){
       lastSpeedAlert=now;
       db.ref("schools/"+profile.schoolId+"/alerts").push({type:"SPEED",speed:kmh,busId:profile.assignedBusId,busName:$("dBusName").textContent,driverUid:currentUser.uid,createdAt:now,status:"open",lat:pos.coords.latitude,lng:pos.coords.longitude}).catch(()=>{});
     }
-    msg("gpsMessage","Live Tracking Active: "+new Date().toLocaleTimeString());
+    msg("gpsMessage",T("live_tracking")+new Date().toLocaleTimeString());
   },err=>{msg("gpsMessage","GPS Error: "+err.message);stopGps();},{enableHighAccuracy:true});
   $("gpsStart").disabled=true;$("gpsStop").disabled=false;
 }
@@ -840,16 +861,16 @@ $("scanStop").onclick=()=>{
 
 $("loginBtn").onclick=()=>{
   const e=$("email").value.trim(),p=$("password").value;
-  if(!e||!p){msg("loginMsg","Email aur password dono daalein.");return;}
-  msg("loginMsg","Login ho raha hai...");
-  auth.signInWithEmailAndPassword(e,p).catch(err=>{msg("loginMsg","Login nahi hua: "+(err.code||err.message));log("LOGIN ERROR: "+err.message);});
+  if(!e||!p){msg("loginMsg",T("fill_both"));return;}
+  msg("loginMsg",T("logging_in"));
+  auth.signInWithEmailAndPassword(e,p).catch(err=>{msg("loginMsg",T("login_failed")+(err.code||err.message));log("LOGIN ERROR: "+err.message);});
 };
 auth.onAuthStateChanged(user=>{
   clearListeners();
   if(gpsWatchId!==null){navigator.geolocation.clearWatch(gpsWatchId);gpsWatchId=null;}
   currentUser=user;profile=null;
-  if(!user){msg("authBadge","Logged out");$("authBadge").className="pill bg-slate-800 text-slate-300";$("logoutBtn").classList.add("hidden");showOnly("loginView");return;}
-  msg("authBadge","Online");$("authBadge").className="pill bg-emerald-900 text-emerald-300";$("logoutBtn").classList.remove("hidden");
+  if(!user){msg("authBadge",T("logged_out"));$("authBadge").className="pill bg-slate-800 text-slate-300";$("logoutBtn").classList.add("hidden");showOnly("loginView");return;}
+  msg("authBadge",T("online"));$("authBadge").className="pill bg-emerald-900 text-emerald-300";$("logoutBtn").classList.remove("hidden");
   const read=db.ref("users/"+user.uid).once("value");
   const wait=new Promise((_,rej)=>setTimeout(()=>rej(new Error("TIMEOUT: 10 sec me profile nahi aayi")),10000));
   Promise.race([read,wait]).then(snap=>{
