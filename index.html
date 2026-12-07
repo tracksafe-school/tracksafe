@@ -70,6 +70,14 @@ body{background:radial-gradient(1100px 600px at 15% -10%,#0b2a6b 0,#06112b 55%,#
       <h2 class="text-xl font-black">Saare Schools</h2>
       <p class="text-sm text-slate-400">Total schools: <b id="oSchools">0</b></p>
     </div>
+    <div class="grid grid-cols-2 gap-3">
+      <div class="stat s1"><p>Chalu schools</p><p id="oActive">—</p></div>
+      <div class="stat s2"><p>Total bachche</p><p id="oStudents">—</p></div>
+      <div class="stat" style="background:linear-gradient(135deg,#6d28d9,#8b5cf6)"><p>Total buses</p><p id="oBuses">—</p></div>
+      <div class="stat s4"><p>Chalu trips</p><p id="oTrips">—</p></div>
+    </div>
+    <div class="hidden">
+    </div>
     <div class="card p-5 space-y-2">
       <h3 class="font-bold">➕ Naya School</h3>
       <input id="nschId" class="field" placeholder="School ID (jaise SCH002, sirf English)">
@@ -370,7 +378,7 @@ function loadAdmin(p){
     $("donut").style.background="conic-gradient(#22c55e "+pct+"%,#1e293b 0)";
   };
   const sR=db.ref(base+"/students");
-  sR.on("value",s=>{totalStudents=s.numChildren();msg("aStudents",totalStudents);renderStudents(s);upd();});
+  sR.on("value",s=>{totalStudents=s.numChildren();msg("aStudents",totalStudents);renderStudents(s);upd();pushStats();});
   const bR=db.ref(base+"/buses");
   bR.on("value",s=>{
     const data=s.val()||{}, ids=Object.keys(data);
@@ -555,15 +563,6 @@ $("npBtn").onclick=async()=>{
   }catch(e){msg("npMsg",accErr(e));}
 };
 
-function loadOwner(p){
-  const r=db.ref("schoolIndex");
-  r.on("value",s=>{
-    const d=s.val()||{}, ids=Object.keys(d);
-    msg("oSchools",ids.length);
-    $("schoolsList").innerHTML=ids.length?ids.map(i=>'<div class="flex justify-between py-2 border-b border-slate-700/50"><span>🏫 '+esc(d[i].name||i)+'</span><span class="text-slate-400">'+esc(i)+'</span></div>').join(""):'<p class="text-slate-400">Abhi koi school nahi.</p>';
-  });
-  listeners.push(r);
-}
 $("nschBtn").onclick=async()=>{
   const id=$("nschId").value.trim(), name=$("nschName").value.trim(), email=$("nschEmail").value.trim(), pw=$("nschPass").value;
   if(!/^[A-Za-z0-9_-]{3,20}$/.test(id)||!name||!email||pw.length<6){msg("nschMsg","School ID (English, 3+), naam, admin email aur password (6+) chahiye.");return;}
@@ -571,7 +570,7 @@ $("nschBtn").onclick=async()=>{
   try{
     const ref=db.ref("schoolIndex/"+id);
     if((await ref.once("value")).exists()){msg("nschMsg","Ye School ID pehle se hai.");return;}
-    await ref.set({name:name,createdAt:Date.now()});
+    await ref.set({name:name,createdAt:Date.now(),active:true});
     try{ await createAccount("admin",email,pw,{schoolId:id}); }
     catch(e){ await ref.remove().catch(()=>{}); throw e; }
     msg("nschMsg","✓ School ban gaya. Admin: "+email+" — password aapne jo dala wahi hai, ise surakshit tareeke se dein.");
@@ -693,7 +692,7 @@ function busRefresh(){
     const st=on?"Running "+(b.speed||0)+" km/h":(lost?"⚠ GPS signal nahi ("+Math.round(age/60000)+" min se)":"Stopped");
     list+='<div class="flex justify-between py-2 border-b border-slate-700/50"><span>🚌 '+esc(b.name||id)+'</span><span class="'+(on?"text-emerald-400":(lost?"text-rose-400":"text-amber-400"))+'">● '+esc(st)+'</span></div><div class="flex gap-2 pb-2"><button data-eb="'+esc(id)+'" class="pill bg-slate-700 text-white">Naam badlein</button><button data-xb="'+esc(id)+'" class="pill bg-rose-800 text-white">Hatayein</button></div>';
   });
-  msg("aActive",act);
+  msg("aActive",act); lastBusCount=ids.length; lastActiveTrips=act; pushStats();
   $("busList").innerHTML=list||'<p class="text-slate-400">Koi bus nahi.</p>';
 }
 setInterval(()=>{ if(profile&&profile.role==="admin") busRefresh(); },30000);
@@ -729,6 +728,50 @@ function startSession(uid,role){
     });
     listeners.push(r);
   }).catch(e=>log("ERROR: session "+e.message));
+}
+
+let schoolsCache={};
+function loadOwner(p){
+  const r=db.ref("schoolIndex");
+  r.on("value",s=>{
+    schoolsCache=s.val()||{}; const ids=Object.keys(schoolsCache);
+    let act=0,stu=0,bus=0,trips=0;
+    msg("oSchools",ids.length);
+    $("schoolsList").innerHTML=ids.length?ids.map(i=>{
+      const x=schoolsCache[i], on=x.active!==false, st=x.stats||{};
+      if(on) act++; stu+=st.students||0; bus+=st.buses||0; trips+=st.active||0;
+      return '<div class="py-3 border-b border-slate-700/50"><div class="flex justify-between items-center"><span>🏫 '+esc(x.name||i)+' <span class="text-slate-400">('+esc(i)+')</span></span><span class="pill '+(on?"bg-emerald-900 text-emerald-300":"bg-rose-900 text-rose-300")+'">'+(on?"Chalu":"Band")+'</span></div><p class="text-xs text-slate-400 mt-1">Bachche: '+(st.students||0)+' · Bus: '+(st.buses||0)+' · Chalu trip: '+(st.active||0)+(st.updatedAt?' · Update: '+esc(new Date(st.updatedAt).toLocaleString()):' · Abhi tak data nahi')+'</p><button data-ts="'+esc(i)+'" class="pill '+(on?"bg-rose-800":"bg-emerald-800")+' text-white mt-2">'+(on?"School band karein":"School chalu karein")+'</button></div>';
+    }).join(""):'<p class="text-slate-400">Abhi koi school nahi.</p>';
+    msg("oActive",act+" / "+ids.length); msg("oStudents",stu); msg("oBuses",bus); msg("oTrips",trips);
+  });
+  listeners.push(r);
+}
+$("schoolsList").onclick=async e=>{
+  const id=e.target.dataset&&e.target.dataset.ts; if(!id) return;
+  const on=(schoolsCache[id]||{}).active!==false;
+  if(!confirm(on?"Is school ko band karna hai? Iske sabhi login kaam karna band kar denge.":"School dobara chalu karna hai?")) return;
+  try{await db.ref("schoolIndex/"+id+"/active").set(!on);}catch(err){alert("Error: "+err.message);}
+};
+let lastStatsJson="", lastBusCount=0, lastActiveTrips=0;
+function pushStats(){
+  if(!adminSchool) return;
+  const st={students:totalStudents,buses:lastBusCount,active:lastActiveTrips};
+  const j=JSON.stringify(st); if(j===lastStatsJson) return;
+  lastStatsJson=j; st.updatedAt=Date.now();
+  db.ref("schoolIndex/"+adminSchool+"/stats").set(st).catch(()=>{});
+}
+function watchSchoolActive(role,schoolId){
+  if(role==="owner"||!schoolId) return;
+  const r=db.ref("schoolIndex/"+schoolId+"/active");
+  r.on("value",s=>{
+    if(s.val()===false){
+      clearListeners();
+      if(gpsWatchId!==null){navigator.geolocation.clearWatch(gpsWatchId);gpsWatchId=null;}
+      showOnly("profileError");
+      msg("profileErrorText","Aapka school abhi band hai. Kripya school ya TrackSafe se sampark karein.");
+    }
+  },()=>{});
+  listeners.push(r);
 }
 
 function loadDriver(p){
@@ -811,7 +854,7 @@ auth.onAuthStateChanged(user=>{
   const wait=new Promise((_,rej)=>setTimeout(()=>rej(new Error("TIMEOUT: 10 sec me profile nahi aayi")),10000));
   Promise.race([read,wait]).then(snap=>{
     if(!snap.exists()){showOnly("profileError");msg("profileErrorText","UID ("+user.uid+") ka record database me nahi mila!");return;}
-    profile=snap.val(); startSession(user.uid,profile.role);
+    profile=snap.val(); startSession(user.uid,profile.role); watchSchoolActive(profile.role,profile.schoolId);
     msg("subtitle",String(profile.role||"").toUpperCase()+" PORTAL");
     if(profile.role==="driver"){showOnly("driverView");loadDriver(profile);}
     else if(profile.role==="parent"){showOnly("parentView");loadParent(profile);}
