@@ -85,7 +85,7 @@ body{background:radial-gradient(1100px 600px at 15% -10%,#0b2a6b 0,#06112b 55%,#
       <input id="nschId" class="field" placeholder="School ID (jaise SCH002, sirf English)">
       <input id="nschName" class="field" placeholder="School ka naam">
       <input id="nschEmail" class="field" type="email" placeholder="School admin ka email">
-      <input id="nschPass" class="field" type="text" placeholder="Admin ka password (6+ akshar)">
+      <input id="nschPass" class="field" type="password" autocomplete="new-password" placeholder="Admin ka password (6+ akshar)">
       <button id="nschBtn" class="btn green w-full" data-i18n="o_create">School + Admin banayein</button>
       <p id="nschMsg" class="text-sm text-amber-300"></p>
     </div>
@@ -126,7 +126,7 @@ body{background:radial-gradient(1100px 600px at 15% -10%,#0b2a6b 0,#06112b 55%,#
           <p class="text-sm font-semibold" data-i18n="drv_acc">Driver account</p>
           <input id="ndName" class="field" placeholder="Driver ka naam">
           <input id="ndEmail" class="field" type="email" placeholder="Driver ka email">
-          <input id="ndPass" class="field" type="text" placeholder="Password (kam se kam 6 akshar)">
+          <input id="ndPass" class="field" type="password" autocomplete="new-password" placeholder="Password (kam se kam 6 akshar)">
           <select id="ndBus" class="field"></select>
           <button id="ndBtn" class="btn green w-full" data-i18n="mk_drv">Driver banayein</button>
           <p id="ndMsg" class="text-sm text-amber-300"></p>
@@ -135,7 +135,7 @@ body{background:radial-gradient(1100px 600px at 15% -10%,#0b2a6b 0,#06112b 55%,#
           <p class="text-sm font-semibold" data-i18n="par_acc">Parent account</p>
           <input id="npName" class="field" placeholder="Parent ka naam">
           <input id="npEmail" class="field" type="email" placeholder="Parent ka email">
-          <input id="npPass" class="field" type="text" placeholder="Password (kam se kam 6 akshar)">
+          <input id="npPass" class="field" type="password" autocomplete="new-password" placeholder="Password (kam se kam 6 akshar)">
           <p class="text-xs text-slate-400" data-i18n="pick_kids">Bachche chunein (ek ya zyada):</p>
           <div id="npStudent" class="field" style="max-height:160px;overflow:auto"></div>
           <button id="npBtn" class="btn blue w-full" data-i18n="mk_par">Parent banayein</button>
@@ -179,7 +179,7 @@ body{background:radial-gradient(1100px 600px at 15% -10%,#0b2a6b 0,#06112b 55%,#
       <p id="qrTok" class="text-xs text-slate-400 break-all mb-3"></p>
       <button id="qrClose" class="btn blue">Band karo</button>
     </div>
-    <div class="card p-5"><h3 class="font-bold mb-2" data-i18n="students_h">Students</h3><div id="studentList" class="text-sm"></div></div>
+    <div class="card p-5"><div class="flex justify-between items-center mb-2"><h3 class="font-bold" data-i18n="students_h">Students</h3><button id="qrAll" class="pill bg-sky-800 text-white">🖨 सभी QR प्रिंट</button></div><div id="studentList" class="text-sm"></div></div>
     <div class="hidden">
 
     </div>
@@ -280,19 +280,18 @@ body{background:radial-gradient(1100px 600px at 15% -10%,#0b2a6b 0,#06112b 55%,#
   </section>
 </main>
 
-<div id="dbg">Log:</div>
 
 <script>
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-function log(t){ const d=$("dbg"); d.textContent += "\n"+t; if(/ERROR|TIMEOUT/i.test(t)) d.style.display="block"; d.scrollTop=d.scrollHeight; }
+function log(t){ console.log(t); }
 window.addEventListener("error", e => log("JS ERROR: "+e.message));
 window.addEventListener("unhandledrejection", e => log("ERROR: "+((e.reason&&e.reason.message)||e.reason)));
 
 const BRAND="Nanhe Safar";
 const I18N={
-en:{a_role:"School Admin",dashboard:"Dashboard",alerts_h:"🚨 Emergency Alerts",st_students:"Total Students",st_buses:"Total Buses",st_active:"Active Trips",live_track:"📍 Live Bus Tracking",show_all:"Show all buses",live:"● Live",att_over:"Attendance Overview (Today)",bus_status:"Bus Status",quick:"➕ Quick Actions",add_student:"Add Student",add_student_qr:"Add Student + QR",add_bus:"Add Bus",acc_h:"👥 Create accounts",drv_acc:"Driver account",par_acc:"Parent account",mk_drv:"Create driver",mk_par:"Create parent",pick_kids:"Choose children (one or more):",acc_list:"👥 Drivers / Parents",rep_h:"📊 Attendance Report",rep_show:"View report",rep_csv:"Download Excel (CSV)",rep_pdf:"PDF / Print",rep_note:"Up to 31 days at a time.",stops_adm:"🚏 Bus Stops",add_stop:"Add stop",students_h:"Students",o_panel:"Owner Panel",o_all:"All Schools",o_active:"Active schools",o_students:"Total students",o_buses:"Total buses",o_trips:"Active trips",o_new:"➕ New school",o_create:"Create school + admin",o_list:"List of schools",present:"Present",absent:"Absent",from:"From",to:"To",running:"Running",stopped:"Stopped",gps_lost:"⚠ No GPS signal",stops_title:"🚏 Bus stops",no_stops:"No stops added yet.",my_stop:"(your stop)",eta_title:"⏱ Bus to your stop",eta_val:"About {m} min · {d} km away (estimate)",eta_none:"Your child's stop has not been set yet.",eta_wait:"Waiting for bus location...",eta_arrived:"The bus is at your stop or very close",eta_idle:"The bus trip is not running right now.",tagline:"Every child's safe journey",logout:"Logout",logged_out:"Logged out",online:"Online",welcome:"Welcome Back",login_sub:"Smart Tracking · Safer Journey · Better Tomorrow",email:"Email",password:"Password",login:"Login",forgot:"Forgot password?",privacy:"Privacy Policy",fill_both:"Please enter both email and password.",logging_in:"Logging in...",login_failed:"Login failed: ",parent_app:"Parent App",my_bus:"My child's bus",notif_btn:"🔔 Turn on notifications",notif_on:"🔔 Notifications are on",bus:"Bus",speed:"Speed",gps:"GPS",live_loc:"Bus Live Location",recenter:"Recenter",loc_loading:"Loading bus location...",journey:"Journey Status",not_scanned:"Not scanned yet",boarded:"✅ Boarded the bus",dropped:"🏠 Got off the bus",trip_active:"Trip Active",trip_inactive:"Trip Inactive",offline:"Offline",driver_app:"Driver App",assigned:"Assigned Bus",start_trip:"▶ Start Trip (GPS)",end_trip:"■ End Trip",gps_off:"GPS is off.",live_tracking:"Live tracking active: ",sos:"🚨 EMERGENCY SOS",sos_confirm:"Send Emergency SOS? The school admin will be alerted immediately.",sos_sending:"Sending SOS...",sos_sent:"✓ SOS sent to admin",qr_att:"QR Attendance",mark_board:"Mark Boarding",mark_drop:"Mark Drop",start_scan:"Start Scanner",stop_scan:"Stop Scanner",bus_update:"Bus Update",trip_started:"The bus trip has started 🚌",trip_ended:"The bus trip has ended",n_boarded:"Boarded the bus",n_dropped:"Got off the bus"},
-hi:{a_role:"स्कूल एडमिन",dashboard:"डैशबोर्ड",alerts_h:"🚨 आपातकालीन अलर्ट",st_students:"कुल बच्चे",st_buses:"कुल बसें",st_active:"चालू ट्रिप",live_track:"📍 बसों की लाइव ट्रैकिंग",show_all:"सभी बसें दिखाएँ",live:"● लाइव",att_over:"आज की अटेंडेंस",bus_status:"बसों की स्थिति",quick:"➕ जल्दी के काम",add_student:"बच्चा जोड़ें",add_student_qr:"बच्चा जोड़ें + QR",add_bus:"बस जोड़ें",acc_h:"👥 खाते बनाएँ",drv_acc:"ड्राइवर खाता",par_acc:"पैरेंट खाता",mk_drv:"ड्राइवर बनाएँ",mk_par:"पैरेंट बनाएँ",pick_kids:"बच्चे चुनें (एक या ज़्यादा):",acc_list:"👥 ड्राइवर / पैरेंट की सूची",rep_h:"📊 अटेंडेंस रिपोर्ट",rep_show:"रिपोर्ट देखें",rep_csv:"Excel (CSV) डाउनलोड",rep_pdf:"PDF / प्रिंट",rep_note:"एक बार में अधिकतम 31 दिन।",stops_adm:"🚏 बस स्टॉप",add_stop:"स्टॉप जोड़ें",students_h:"बच्चे",o_panel:"मालिक पैनल",o_all:"सभी स्कूल",o_active:"चालू स्कूल",o_students:"कुल बच्चे",o_buses:"कुल बसें",o_trips:"चालू ट्रिप",o_new:"➕ नया स्कूल",o_create:"स्कूल + एडमिन बनाएँ",o_list:"स्कूलों की सूची",present:"उपस्थित",absent:"अनुपस्थित",from:"से",to:"तक",running:"चल रही है",stopped:"रुकी हुई",gps_lost:"⚠ GPS सिग्नल नहीं",stops_title:"🚏 बस के स्टॉप",no_stops:"अभी कोई स्टॉप नहीं जोड़ा गया।",my_stop:"(आपका स्टॉप)",eta_title:"⏱ आपके स्टॉप तक बस",eta_val:"लगभग {m} मिनट · {d} km दूर (अंदाज़ा)",eta_none:"आपके बच्चे का स्टॉप अभी तय नहीं है।",eta_wait:"बस की लोकेशन का इंतज़ार है...",eta_arrived:"बस आपके स्टॉप पर या बहुत पास है",eta_idle:"अभी बस का ट्रिप चालू नहीं है।",tagline:"हर बच्चे का सुरक्षित सफ़र",logout:"लॉगआउट",logged_out:"लॉग आउट",online:"ऑनलाइन",welcome:"वापसी पर स्वागत है",login_sub:"स्मार्ट ट्रैकिंग · सुरक्षित सफ़र · बेहतर कल",email:"ईमेल",password:"पासवर्ड",login:"लॉगिन",forgot:"पासवर्ड भूल गए?",privacy:"गोपनीयता नीति",fill_both:"कृपया ईमेल और पासवर्ड दोनों डालें।",logging_in:"लॉगिन हो रहा है...",login_failed:"लॉगिन नहीं हुआ: ",parent_app:"पैरेंट ऐप",my_bus:"मेरे बच्चे की बस",notif_btn:"🔔 सूचनाएँ चालू करें",notif_on:"🔔 सूचनाएँ चालू हैं",bus:"बस",speed:"रफ़्तार",gps:"GPS",live_loc:"बस की लाइव लोकेशन",recenter:"बस पर लौटें",loc_loading:"बस की लोकेशन आ रही है...",journey:"यात्रा की स्थिति",not_scanned:"अभी तक स्कैन नहीं हुआ",boarded:"✅ बस में चढ़ गया",dropped:"🏠 बस से उतर गया",trip_active:"ट्रिप चालू",trip_inactive:"ट्रिप बंद",offline:"ऑफ़लाइन",driver_app:"ड्राइवर ऐप",assigned:"आपकी बस",start_trip:"▶ ट्रिप शुरू करें (GPS)",end_trip:"■ ट्रिप ख़त्म करें",gps_off:"GPS बंद है।",live_tracking:"लाइव ट्रैकिंग चालू: ",sos:"🚨 आपातकालीन SOS",sos_confirm:"आपातकालीन SOS भेजना है? एडमिन को तुरंत अलर्ट जाएगा।",sos_sending:"SOS भेजा जा रहा है...",sos_sent:"✓ SOS एडमिन को भेज दिया गया",qr_att:"QR अटेंडेंस",mark_board:"चढ़ना दर्ज करें",mark_drop:"उतरना दर्ज करें",start_scan:"स्कैनर शुरू करें",stop_scan:"स्कैनर बंद करें",bus_update:"बस की सूचना",trip_started:"बस का ट्रिप शुरू हो गया 🚌",trip_ended:"बस का ट्रिप ख़त्म हो गया",n_boarded:"बस में चढ़ा",n_dropped:"बस से उतरा"},
+en:{a_role:"School Admin",dashboard:"Dashboard",alerts_h:"🚨 Emergency Alerts",st_students:"Total Students",st_buses:"Total Buses",st_active:"Active Trips",live_track:"📍 Live Bus Tracking",show_all:"Show all buses",live:"● Live",att_over:"Attendance Overview (Today)",bus_status:"Bus Status",quick:"➕ Quick Actions",add_student:"Add Student",add_student_qr:"Add Student + QR",add_bus:"Add Bus",acc_h:"👥 Create accounts",drv_acc:"Driver account",par_acc:"Parent account",mk_drv:"Create driver",mk_par:"Create parent",pick_kids:"Choose children (one or more):",acc_list:"👥 Drivers / Parents",rep_h:"📊 Attendance Report",rep_show:"View report",rep_csv:"Download Excel (CSV)",rep_pdf:"PDF / Print",rep_note:"Up to 31 days at a time.",stops_adm:"🚏 Bus Stops",add_stop:"Add stop",students_h:"Students",o_panel:"Owner Panel",o_all:"All Schools",o_active:"Active schools",o_students:"Total students",o_buses:"Total buses",o_trips:"Active trips",o_new:"➕ New school",o_create:"Create school + admin",o_list:"List of schools",present:"Present",absent:"Absent",from:"From",to:"To",running:"Running",stopped:"Stopped",gps_lost:"⚠ No GPS signal",stops_title:"🚏 Bus stops",no_stops:"No stops added yet.",my_stop:"(your stop)",eta_title:"⏱ Bus to your stop",eta_val:"About {m} min · {d} km away (estimate)",eta_none:"Your child's stop has not been set yet.",eta_wait:"Waiting for bus location...",eta_arrived:"The bus is at your stop or very close",eta_idle:"The bus trip is not running right now.",tagline:"Every child's safe journey",logout:"Logout",logged_out:"Logged out",online:"Online",welcome:"Welcome Back",login_sub:"Smart Tracking · Safer Journey · Better Tomorrow",email:"Email",password:"Password",login:"Login",forgot:"Forgot password?",privacy:"Privacy Policy",fill_both:"Please enter both email and password.",logging_in:"Logging in...",login_failed:"Login failed: ",parent_app:"Parent App",my_bus:"My child's bus",notif_btn:"🔔 Turn on notifications",notif_on:"🔔 Notifications are on",bus:"Bus",speed:"Speed",gps:"GPS",live_loc:"Bus Live Location",recenter:"Recenter",loc_loading:"Loading bus location...",journey:"Journey Status",not_scanned:"Not scanned yet",boarded:"✅ Boarded the bus",dropped:"🏠 Got off the bus",trip_active:"Trip Active",trip_inactive:"Trip Inactive",offline:"Offline",driver_app:"Driver App",assigned:"Assigned Bus",start_trip:"▶ Start Trip (GPS)",end_trip:"■ End Trip",gps_off:"GPS is off.",live_tracking:"Live tracking active: ",sos:"🚨 EMERGENCY SOS",sos_confirm:"Send Emergency SOS? The school admin will be alerted immediately.",sos_sending:"Sending SOS...",sos_sent:"✓ SOS sent to admin",qr_att:"QR Attendance",mark_board:"Mark Boarding",mark_drop:"Mark Drop",start_scan:"Start Scanner",stop_scan:"Stop Scanner",bus_update:"Bus Update",trip_started:"The bus trip has started 🚌",trip_ended:"The bus trip has ended",near:"The bus is close to your stop 🚌",n_boarded:"Boarded the bus",n_dropped:"Got off the bus"},
+hi:{a_role:"स्कूल एडमिन",dashboard:"डैशबोर्ड",alerts_h:"🚨 आपातकालीन अलर्ट",st_students:"कुल बच्चे",st_buses:"कुल बसें",st_active:"चालू ट्रिप",live_track:"📍 बसों की लाइव ट्रैकिंग",show_all:"सभी बसें दिखाएँ",live:"● लाइव",att_over:"आज की अटेंडेंस",bus_status:"बसों की स्थिति",quick:"➕ जल्दी के काम",add_student:"बच्चा जोड़ें",add_student_qr:"बच्चा जोड़ें + QR",add_bus:"बस जोड़ें",acc_h:"👥 खाते बनाएँ",drv_acc:"ड्राइवर खाता",par_acc:"पैरेंट खाता",mk_drv:"ड्राइवर बनाएँ",mk_par:"पैरेंट बनाएँ",pick_kids:"बच्चे चुनें (एक या ज़्यादा):",acc_list:"👥 ड्राइवर / पैरेंट की सूची",rep_h:"📊 अटेंडेंस रिपोर्ट",rep_show:"रिपोर्ट देखें",rep_csv:"Excel (CSV) डाउनलोड",rep_pdf:"PDF / प्रिंट",rep_note:"एक बार में अधिकतम 31 दिन।",stops_adm:"🚏 बस स्टॉप",add_stop:"स्टॉप जोड़ें",students_h:"बच्चे",o_panel:"मालिक पैनल",o_all:"सभी स्कूल",o_active:"चालू स्कूल",o_students:"कुल बच्चे",o_buses:"कुल बसें",o_trips:"चालू ट्रिप",o_new:"➕ नया स्कूल",o_create:"स्कूल + एडमिन बनाएँ",o_list:"स्कूलों की सूची",present:"उपस्थित",absent:"अनुपस्थित",from:"से",to:"तक",running:"चल रही है",stopped:"रुकी हुई",gps_lost:"⚠ GPS सिग्नल नहीं",stops_title:"🚏 बस के स्टॉप",no_stops:"अभी कोई स्टॉप नहीं जोड़ा गया।",my_stop:"(आपका स्टॉप)",eta_title:"⏱ आपके स्टॉप तक बस",eta_val:"लगभग {m} मिनट · {d} km दूर (अंदाज़ा)",eta_none:"आपके बच्चे का स्टॉप अभी तय नहीं है।",eta_wait:"बस की लोकेशन का इंतज़ार है...",eta_arrived:"बस आपके स्टॉप पर या बहुत पास है",eta_idle:"अभी बस का ट्रिप चालू नहीं है।",tagline:"हर बच्चे का सुरक्षित सफ़र",logout:"लॉगआउट",logged_out:"लॉग आउट",online:"ऑनलाइन",welcome:"वापसी पर स्वागत है",login_sub:"स्मार्ट ट्रैकिंग · सुरक्षित सफ़र · बेहतर कल",email:"ईमेल",password:"पासवर्ड",login:"लॉगिन",forgot:"पासवर्ड भूल गए?",privacy:"गोपनीयता नीति",fill_both:"कृपया ईमेल और पासवर्ड दोनों डालें।",logging_in:"लॉगिन हो रहा है...",login_failed:"लॉगिन नहीं हुआ: ",parent_app:"पैरेंट ऐप",my_bus:"मेरे बच्चे की बस",notif_btn:"🔔 सूचनाएँ चालू करें",notif_on:"🔔 सूचनाएँ चालू हैं",bus:"बस",speed:"रफ़्तार",gps:"GPS",live_loc:"बस की लाइव लोकेशन",recenter:"बस पर लौटें",loc_loading:"बस की लोकेशन आ रही है...",journey:"यात्रा की स्थिति",not_scanned:"अभी तक स्कैन नहीं हुआ",boarded:"✅ बस में चढ़ गया",dropped:"🏠 बस से उतर गया",trip_active:"ट्रिप चालू",trip_inactive:"ट्रिप बंद",offline:"ऑफ़लाइन",driver_app:"ड्राइवर ऐप",assigned:"आपकी बस",start_trip:"▶ ट्रिप शुरू करें (GPS)",end_trip:"■ ट्रिप ख़त्म करें",gps_off:"GPS बंद है।",live_tracking:"लाइव ट्रैकिंग चालू: ",sos:"🚨 आपातकालीन SOS",sos_confirm:"आपातकालीन SOS भेजना है? एडमिन को तुरंत अलर्ट जाएगा।",sos_sending:"SOS भेजा जा रहा है...",sos_sent:"✓ SOS एडमिन को भेज दिया गया",qr_att:"QR अटेंडेंस",mark_board:"चढ़ना दर्ज करें",mark_drop:"उतरना दर्ज करें",start_scan:"स्कैनर शुरू करें",stop_scan:"स्कैनर बंद करें",bus_update:"बस की सूचना",trip_started:"बस का ट्रिप शुरू हो गया 🚌",trip_ended:"बस का ट्रिप ख़त्म हो गया",near:"बस आपके स्टॉप के पास है 🚌",n_boarded:"बस में चढ़ा",n_dropped:"बस से उतरा"},
 bn:{a_role:"স্কুল অ্যাডমিন",dashboard:"ড্যাশবোর্ড",alerts_h:"🚨 জরুরি সতর্কবার্তা",st_students:"মোট শিক্ষার্থী",st_buses:"মোট বাস",st_active:"চালু ট্রিপ",live_track:"📍 বাসের লাইভ ট্র্যাকিং",show_all:"সব বাস দেখান",live:"● লাইভ",att_over:"আজকের উপস্থিতি",bus_status:"বাসের অবস্থা",quick:"➕ দ্রুত কাজ",add_student:"শিক্ষার্থী যোগ করুন",add_student_qr:"শিক্ষার্থী যোগ + QR",add_bus:"বাস যোগ করুন",acc_h:"👥 অ্যাকাউন্ট তৈরি করুন",drv_acc:"চালকের অ্যাকাউন্ট",par_acc:"অভিভাবকের অ্যাকাউন্ট",mk_drv:"চালক তৈরি করুন",mk_par:"অভিভাবক তৈরি করুন",pick_kids:"সন্তান বেছে নিন (এক বা একাধিক):",acc_list:"👥 চালক / অভিভাবক তালিকা",rep_h:"📊 উপস্থিতি রিপোর্ট",rep_show:"রিপোর্ট দেখুন",rep_csv:"Excel (CSV) ডাউনলোড",rep_pdf:"PDF / প্রিন্ট",rep_note:"একবারে সর্বোচ্চ ৩১ দিন।",stops_adm:"🚏 বাস স্টপ",add_stop:"স্টপ যোগ করুন",students_h:"শিক্ষার্থী",o_panel:"মালিক প্যানেল",o_all:"সব স্কুল",o_active:"চালু স্কুল",o_students:"মোট শিক্ষার্থী",o_buses:"মোট বাস",o_trips:"চালু ট্রিপ",o_new:"➕ নতুন স্কুল",o_create:"স্কুল + অ্যাডমিন তৈরি করুন",o_list:"স্কুলের তালিকা",present:"উপস্থিত",absent:"অনুপস্থিত",from:"থেকে",to:"পর্যন্ত",running:"চলছে",stopped:"থেমে আছে",gps_lost:"⚠ GPS সিগন্যাল নেই",stops_title:"🚏 বাসের স্টপ",no_stops:"এখনও কোনো স্টপ যোগ করা হয়নি।",my_stop:"(আপনার স্টপ)",eta_title:"⏱ আপনার স্টপে বাস",eta_val:"প্রায় {m} মিনিট · {d} কিমি দূরে (আনুমানিক)",eta_none:"আপনার সন্তানের স্টপ এখনও ঠিক করা হয়নি।",eta_wait:"বাসের অবস্থানের অপেক্ষা...",eta_arrived:"বাস আপনার স্টপে বা খুব কাছে",eta_idle:"এখন বাসের ট্রিপ চালু নেই।",tagline:"প্রতিটি শিশুর নিরাপদ যাত্রা",logout:"লগআউট",logged_out:"লগ আউট",online:"অনলাইন",welcome:"আবার স্বাগতম",login_sub:"স্মার্ট ট্র্যাকিং · নিরাপদ যাত্রা · ভালো আগামীকাল",email:"ইমেইল",password:"পাসওয়ার্ড",login:"লগইন",forgot:"পাসওয়ার্ড ভুলে গেছেন?",privacy:"গোপনীয়তা নীতি",fill_both:"অনুগ্রহ করে ইমেইল ও পাসওয়ার্ড দুটোই দিন।",logging_in:"লগইন হচ্ছে...",login_failed:"লগইন হয়নি: ",parent_app:"অভিভাবক অ্যাপ",my_bus:"আমার সন্তানের বাস",notif_btn:"🔔 বিজ্ঞপ্তি চালু করুন",notif_on:"🔔 বিজ্ঞপ্তি চালু আছে",bus:"বাস",speed:"গতি",gps:"GPS",live_loc:"বাসের লাইভ অবস্থান",recenter:"বাসে ফিরুন",loc_loading:"বাসের অবস্থান আসছে...",journey:"যাত্রার অবস্থা",not_scanned:"এখনও স্ক্যান হয়নি",boarded:"✅ বাসে উঠেছে",dropped:"🏠 বাস থেকে নেমেছে",trip_active:"ট্রিপ চালু",trip_inactive:"ট্রিপ বন্ধ",offline:"অফলাইন",driver_app:"চালক অ্যাপ",assigned:"আপনার বাস",start_trip:"▶ ট্রিপ শুরু করুন (GPS)",end_trip:"■ ট্রিপ শেষ করুন",gps_off:"GPS বন্ধ আছে।",live_tracking:"লাইভ ট্র্যাকিং চালু: ",sos:"🚨 জরুরি SOS",sos_confirm:"জরুরি SOS পাঠাবেন? অ্যাডমিন সঙ্গে সঙ্গে সতর্কবার্তা পাবেন।",sos_sending:"SOS পাঠানো হচ্ছে...",sos_sent:"✓ SOS অ্যাডমিনকে পাঠানো হয়েছে",qr_att:"QR হাজিরা",mark_board:"ওঠা নথিভুক্ত করুন",mark_drop:"নামা নথিভুক্ত করুন",start_scan:"স্ক্যানার চালু করুন",stop_scan:"স্ক্যানার বন্ধ করুন",bus_update:"বাসের খবর",trip_started:"বাসের ট্রিপ শুরু হয়েছে 🚌",trip_ended:"বাসের ট্রিপ শেষ হয়েছে",n_boarded:"বাসে উঠেছে",n_dropped:"বাস থেকে নেমেছে"},
 mr:{a_role:"शाळा अ‍ॅडमिन",dashboard:"डॅशबोर्ड",alerts_h:"🚨 आणीबाणी सूचना",st_students:"एकूण विद्यार्थी",st_buses:"एकूण बस",st_active:"सुरू ट्रिप",live_track:"📍 बसचे लाइव्ह ट्रॅकिंग",show_all:"सर्व बस दाखवा",live:"● लाइव्ह",att_over:"आजची उपस्थिती",bus_status:"बसची स्थिती",quick:"➕ झटपट कामे",add_student:"विद्यार्थी जोडा",add_student_qr:"विद्यार्थी जोडा + QR",add_bus:"बस जोडा",acc_h:"👥 खाती तयार करा",drv_acc:"चालक खाते",par_acc:"पालक खाते",mk_drv:"चालक तयार करा",mk_par:"पालक तयार करा",pick_kids:"मुले निवडा (एक किंवा अधिक):",acc_list:"👥 चालक / पालक यादी",rep_h:"📊 उपस्थिती अहवाल",rep_show:"अहवाल पहा",rep_csv:"Excel (CSV) डाउनलोड",rep_pdf:"PDF / प्रिंट",rep_note:"एकावेळी जास्तीत जास्त 31 दिवस.",stops_adm:"🚏 बस थांबे",add_stop:"थांबा जोडा",students_h:"विद्यार्थी",o_panel:"मालक पॅनेल",o_all:"सर्व शाळा",o_active:"सुरू शाळा",o_students:"एकूण विद्यार्थी",o_buses:"एकूण बस",o_trips:"सुरू ट्रिप",o_new:"➕ नवीन शाळा",o_create:"शाळा + अ‍ॅडमिन तयार करा",o_list:"शाळांची यादी",present:"उपस्थित",absent:"अनुपस्थित",from:"पासून",to:"पर्यंत",running:"सुरू आहे",stopped:"थांबलेली",gps_lost:"⚠ GPS सिग्नल नाही",stops_title:"🚏 बसचे थांबे",no_stops:"अजून कोणताही थांबा जोडलेला नाही.",my_stop:"(तुमचा थांबा)",eta_title:"⏱ तुमच्या थांब्यापर्यंत बस",eta_val:"सुमारे {m} मिनिटे · {d} किमी दूर (अंदाजे)",eta_none:"तुमच्या मुलाचा थांबा अजून ठरलेला नाही.",eta_wait:"बसच्या स्थानाची वाट पाहत आहे...",eta_arrived:"बस तुमच्या थांब्यावर किंवा खूप जवळ आहे",eta_idle:"सध्या बसची ट्रिप सुरू नाही.",tagline:"प्रत्येक मुलाचा सुरक्षित प्रवास",logout:"लॉगआउट",logged_out:"लॉग आउट",online:"ऑनलाइन",welcome:"पुन्हा स्वागत आहे",login_sub:"स्मार्ट ट्रॅकिंग · सुरक्षित प्रवास · चांगला उद्या",email:"ईमेल",password:"पासवर्ड",login:"लॉगिन",forgot:"पासवर्ड विसरलात?",privacy:"गोपनीयता धोरण",fill_both:"कृपया ईमेल आणि पासवर्ड दोन्ही टाका.",logging_in:"लॉगिन होत आहे...",login_failed:"लॉगिन झाले नाही: ",parent_app:"पालक ॲप",my_bus:"माझ्या मुलाची बस",notif_btn:"🔔 सूचना सुरू करा",notif_on:"🔔 सूचना सुरू आहेत",bus:"बस",speed:"वेग",gps:"GPS",live_loc:"बसचे लाइव्ह स्थान",recenter:"बसकडे परत",loc_loading:"बसचे स्थान येत आहे...",journey:"प्रवासाची स्थिती",not_scanned:"अजून स्कॅन झाले नाही",boarded:"✅ बसमध्ये चढला",dropped:"🏠 बसमधून उतरला",trip_active:"ट्रिप सुरू",trip_inactive:"ट्रिप बंद",offline:"ऑफलाइन",driver_app:"चालक ॲप",assigned:"तुमची बस",start_trip:"▶ ट्रिप सुरू करा (GPS)",end_trip:"■ ट्रिप संपवा",gps_off:"GPS बंद आहे.",live_tracking:"लाइव्ह ट्रॅकिंग सुरू: ",sos:"🚨 आणीबाणी SOS",sos_confirm:"आणीबाणी SOS पाठवायचा आहे का? अ‍ॅडमिनला लगेच सूचना जाईल.",sos_sending:"SOS पाठवला जात आहे...",sos_sent:"✓ SOS अ‍ॅडमिनला पाठवला",qr_att:"QR उपस्थिती",mark_board:"चढणे नोंदवा",mark_drop:"उतरणे नोंदवा",start_scan:"स्कॅनर सुरू करा",stop_scan:"स्कॅनर बंद करा",bus_update:"बस अपडेट",trip_started:"बसची ट्रिप सुरू झाली 🚌",trip_ended:"बसची ट्रिप संपली",n_boarded:"बसमध्ये चढला",n_dropped:"बसमधून उतरला"}
 };
@@ -301,8 +300,8 @@ let lang="hi"; try{lang=localStorage.getItem("ts_lang")||"hi";}catch(e){}
 if(!I18N[lang]) lang="hi";
 function T(k){return (I18N[lang]&&I18N[lang][k])||I18N.en[k]||k;}
 function applyLang(){
-  document.documentElement.lang=lang; document.documentElement.dir=(lang==="ur")?"rtl":"ltr";
-  document.querySelectorAll("[data-i18n]").forEach(el=>{el.textContent=T(el.dataset.i18n);});
+  document.documentElement.lang=lang; document.documentElement.dir="ltr";
+  document.querySelectorAll("[data-i18n]").forEach(el=>{if(el.dataset.keep)return;el.textContent=T(el.dataset.i18n);});
   if("Notification" in window&&Notification.permission==="granted") $("notifBtn").textContent=T("notif_on");
   $("langSel").value=lang; if(window.__x) window.__x();
 }
@@ -402,7 +401,7 @@ const TBL=[
 ["Password (kam se kam 6 akshar)","Password (at least 6 characters)","पासवर्ड (कम से कम 6 अक्षर)","পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)","पासवर्ड (किमान 6 अक्षरे)"],
 ["Parent ka naam","Parent's name","पैरेंट का नाम","অভিভাবকের নাম","पालकाचे नाव"],
 ["Parent ka email","Parent's email","पैरेंट का ईमेल","অভিভাবকের ইমেইল","पालकाचा ईमेल"],
-["Stop ka naam (jaise Gandhi Chowk)","Stop name (e.g. Gandhi Chowk)","स्टॉप का नाम (जैसे Gandhi Chowk)","স্টপের নাম (যেমন Gandhi Chowk)","थांब्याचे नाव (उदा. Gandhi Chowk)"]
+["Stop ka naam (jaise Gandhi Chowk)","Stop name (e.g. Gandhi Chowk)","स्टॉप का नाम (जैसे Gandhi Chowk)","স্টপের নাম (যেমন Gandhi Chowk)","थांब्याचे नाव (उदा. Gandhi Chowk)"],
 ["(band)", "(disabled)", "(बंद)", "(বন্ধ)", "(बंद)"],
 ["✓ Bus add ho gayi", "✓ Bus added", "✓ बस जुड़ गई", "✓ বাস যোগ হয়েছে", "✓ बस जोडली"],
 ["Band karo", "Close", "बंद करें", "বন্ধ করুন", "बंद करा"],
@@ -455,6 +454,7 @@ window.__x=()=>xWalk(document.body);
 xWalk(document.body);
 MO.observe(document.body,{childList:true,subtree:true,characterData:true});
 
+
 firebase.initializeApp({
   apiKey:"AIzaSyBrTX_WgPIIMcHEXQiQhvXRNXO_1xzd6gY",
   authDomain:"tracksafe-app.firebaseapp.com",
@@ -463,16 +463,19 @@ firebase.initializeApp({
   appId:"1:534853573801:web:7b87c70fe05942f543ddb8"
 });
 const auth=firebase.auth(), db=firebase.database();
+db.ref(".info/serverTimeOffset").on("value",s=>{srvOff=s.val()||0;});
 
 let currentUser=null, profile=null, gpsWatchId=null, wakeLock=null, qrScanner=null, busy=false;
 let map=null, busMarker=null, autoRecenter=true, lastBusPos=null, listeners=[], action="boarded", lastSent=0;
 let amap=null, aMarkers={}, aFitted=false, totalStudents=0;
 
-const todayKey=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");};
+var srvOff=0;
+const todayKey=()=>{const d=new Date(Date.now()+srvOff);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");};
 const msg=(id,t)=>{$(id).textContent=t;};
 const niceTime=ts=>ts?new Date(ts).toLocaleTimeString():"N/A";
 function showOnly(id){["loginView","profileError","parentView","driverView","adminView","ownerView"].forEach(x=>$(x).classList.toggle("hidden",x!==id));}
-function clearListeners(){listeners.forEach(r=>r.off());listeners=[];}
+let childListeners=[];
+function clearListeners(){listeners.forEach(r=>r.off());listeners=[];childListeners.forEach(r=>r.off());childListeners=[];}
 function makeMap(id){
   if(typeof L==="undefined") return null;
   const m=L.map(id).setView([26.76,83.37],13);
@@ -496,7 +499,7 @@ function watchBus(schoolId,busId){
   const r=db.ref("schools/"+schoolId+"/buses/"+busId);
   r.on("value",snap=>{
     const bus=snap.val(); if(!bus) return;
-    msg("pBusName",bus.name||busId);
+    parentBus=bus;msg("pBusName",bus.name||busId);
     msg("pSpeed",(typeof bus.speed==="number"?bus.speed:0)+" km/h");
     const on=bus.isTracking&&bus.updatedAt&&(Date.now()-bus.updatedAt<120000);
     msg("pGpsStatus",on?T("online"):T("offline"));
@@ -507,7 +510,7 @@ function watchBus(schoolId,busId){
     updateMap(bus);
     renderParentStops(bus,on);
   });
-  listeners.push(r);
+  childListeners.push(r);
 }
 function loadParent(p){
   prevAtt=undefined; prevTrip=undefined;
@@ -519,7 +522,7 @@ function loadParent(p){
   if(!ids||!ids.length){showOnly("profileError");msg("profileErrorText","Is account se koi bacha link nahi hai.");return;}
   const sel=$("childSelect");
   const open=sid=>{
-    clearListeners(); prevAtt=undefined; prevTrip=undefined; curStopId=null;
+    childListeners.forEach(r=>r.off());childListeners=[];parentBus=null;nearSent=false; prevAtt=undefined; prevTrip=undefined; curStopId=null;
     msg("pAttendance",T("not_scanned")); msg("pAttTime","");
     db.ref("schools/"+p.schoolId+"/students/"+sid).once("value").then(ss=>{
       if(ss.exists()){const s=ss.val();curStopId=s.stopId||null; msg("pStudentName",s.name||sid);msg("pStudentMeta",((s.className||"")+" "+(s.section||"")).trim()||"Student");watchBus(p.schoolId,s.busId);}
@@ -535,7 +538,7 @@ function loadParent(p){
       if(prevAtt!==undefined&&prevAtt!==st&&st) notify(st==="boarded"?T("n_boarded"):T("n_dropped"),($("pStudentName").textContent||"Bachcha")+" — "+niceTime(v.updatedAt));
       prevAtt=st;
     });
-    listeners.push(a);
+    childListeners.push(a);
   };
   if(ids.length>1){
     sel.classList.remove("hidden");
@@ -598,7 +601,7 @@ function loadAdmin(p){
   });
   const aR=db.ref(base+"/attendance/"+todayKey());
   aR.on("value",s=>{$("aPresent").dataset.n=s.numChildren();upd();});
-  const alR=db.ref(base+"/alerts");
+  const alR=db.ref(base+"/alerts").limitToLast(50);
   alR.on("value",s=>{
     const d=s.val()||{};
     const open=Object.keys(d).filter(k=>d[k].status==="open").sort((a,b)=>d[b].createdAt-d[a].createdAt);
@@ -662,6 +665,24 @@ function showQr(id){
   $("qrBox").classList.remove("hidden"); $("qrBox").scrollIntoView({behavior:"smooth"});
 }
 $("qrClose").onclick=()=>$("qrBox").classList.add("hidden");
+$("qrAll").onclick=async()=>{
+  const ids=Object.keys(studentsCache).filter(i=>studentsCache[i].qrToken);
+  if(!ids.length||typeof QRCode==="undefined"){alert("Print ke liye koi QR nahi mila.");return;}
+  const w=window.open("","_blank"); if(!w){alert("Popup block hai. Allow karein.");return;}
+  const tmp=document.createElement("div"); tmp.style.cssText="position:fixed;left:-9999px"; document.body.appendChild(tmp);
+  let cards="";
+  for(const i of ids){
+    const s=studentsCache[i], d=document.createElement("div"); tmp.appendChild(d);
+    new QRCode(d,{text:s.qrToken,width:160,height:160});
+    await new Promise(f=>setTimeout(f,60));
+    const im=d.querySelector("img"), cv=d.querySelector("canvas");
+    const src=(im&&im.src)||(cv&&cv.toDataURL())||"";
+    cards+='<div class="c"><img src="'+src+'"><br><b>'+esc(s.name||i)+'</b><br>'+esc(((s.className||"")+" "+(s.section||"")).trim())+' · '+esc(busNames[s.busId]||s.busId||"")+'</div>';
+  }
+  tmp.remove();
+  w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>QR Cards</title><style>body{font-family:sans-serif}.c{display:inline-block;width:200px;border:1px solid #999;padding:10px;margin:6px;text-align:center;page-break-inside:avoid;font-size:13px}</style></head><body>'+cards+'</body></html>');
+  w.document.close(); setTimeout(()=>w.print(),500);
+};
 function newToken(){const a=new Uint8Array(15);crypto.getRandomValues(a);return "TS-"+Array.from(a,b=>b.toString(36).padStart(2,"0")).join("").slice(0,24);}
 $("nsBtn").onclick=async()=>{
   const name=$("nsName").value.trim(), bus=$("nsBus").value;
@@ -704,7 +725,7 @@ $("sosBtn").onclick=()=>{
   else send();
 };
 
-let swReg=null, prevAtt, prevTrip;
+let swReg=null, prevAtt, prevTrip, parentBus=null, nearSent=false;
 function toast(t){
   const d=document.createElement("div");
   d.style.cssText="position:fixed;top:12px;left:12px;right:12px;z-index:9998;background:#1d4ed8;color:#fff;padding:12px 14px;border-radius:12px;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.4)";
@@ -1017,6 +1038,7 @@ function renderParentStops(bus,on){
   else{
     const km=hav(bus.lat,bus.lng,mine.lat,mine.lng), sp=Math.max(typeof bus.speed==="number"?bus.speed:0,15);
     const m=Math.max(1,Math.round(km/sp*60));
+    if(km<0.5&&!nearSent){nearSent=true;notify(T("bus_update"),T("near"));} if(km>=1) nearSent=false;
     msg("pEta",km<0.1?T("eta_arrived"):T("eta_val").replace("{m}",m).replace("{d}",km.toFixed(1)));
   }
   if(map){
@@ -1036,10 +1058,12 @@ async function wake(){try{if("wakeLock" in navigator){wakeLock=await navigator.w
 function unwake(){if(wakeLock){wakeLock.release().then(()=>{wakeLock=null;});msg("wakeLockBadge","Screen Sleep Active");}}
 function startGps(){
   if(!navigator.geolocation){alert("GPS support nahi hai.");return;}
+  if(!profile||!profile.assignedBusId){alert("Aapko koi bus assign nahi hai. Admin se sampark karein.");return;}
   wake();
   const r=db.ref("schools/"+profile.schoolId+"/buses/"+profile.assignedBusId);
+  $("gpsMessage").dataset.keep="1"; r.onDisconnect().update({isTracking:false});
   gpsWatchId=navigator.geolocation.watchPosition(pos=>{
-    const now=Date.now(); if(now-lastSent<5000) return; lastSent=now;
+    const now=Date.now()+srvOff; if(now-lastSent<5000) return; lastSent=now;
     r.update({lat:pos.coords.latitude,lng:pos.coords.longitude,speed:pos.coords.speed==null?0:Math.round(pos.coords.speed*3.6),accuracy:Math.round(pos.coords.accuracy),updatedAt:now,isTracking:true});
     const kmh=pos.coords.speed==null?0:Math.round(pos.coords.speed*3.6);
     if(kmh>SPEED_LIMIT&&now-lastSpeedAlert>300000){
@@ -1047,14 +1071,17 @@ function startGps(){
       db.ref("schools/"+profile.schoolId+"/alerts").push({type:"SPEED",speed:kmh,busId:profile.assignedBusId,busName:$("dBusName").textContent,driverUid:currentUser.uid,createdAt:now,status:"open",lat:pos.coords.latitude,lng:pos.coords.longitude}).catch(()=>{});
     }
     msg("gpsMessage",T("live_tracking")+new Date().toLocaleTimeString());
-  },err=>{msg("gpsMessage","GPS Error: "+err.message);stopGps();},{enableHighAccuracy:true});
+  },err=>{stopGps();msg("gpsMessage","GPS Error: "+err.message);},{enableHighAccuracy:true});
   $("gpsStart").disabled=true;$("gpsStop").disabled=false;
 }
 function stopGps(){
   if(gpsWatchId!==null){navigator.geolocation.clearWatch(gpsWatchId);gpsWatchId=null;}
   unwake();
-  if(profile&&profile.assignedBusId&&currentUser) db.ref("schools/"+profile.schoolId+"/buses/"+profile.assignedBusId).update({isTracking:false,updatedAt:Date.now()});
+  let p=null;
+  if(profile&&profile.assignedBusId&&currentUser){const br=db.ref("schools/"+profile.schoolId+"/buses/"+profile.assignedBusId);br.onDisconnect().cancel();p=br.update({isTracking:false,updatedAt:Date.now()+srvOff});}
+  delete $("gpsMessage").dataset.keep;msg("gpsMessage",T("gps_off"));
   $("gpsStart").disabled=false;$("gpsStop").disabled=true;
+  return p;
 }
 $("gpsStart").onclick=startGps;$("gpsStop").onclick=stopGps;
 function feedback(t,err){const f=$("scanFeedback");f.textContent=t;f.className="p-3 rounded-lg text-sm font-semibold text-center block "+(err?"bg-rose-100 text-rose-700":"bg-emerald-100 text-emerald-700");}
@@ -1068,7 +1095,7 @@ async function processQr(token){
     const ref=db.ref("schools/"+profile.schoolId+"/attendance/"+todayKey()+"/"+sid);
     const cur=(await ref.once("value")).val();
     if(cur&&cur.status===action) throw new Error("Pehle se darj hai ("+niceTime(cur.updatedAt)+").");
-    const now=Date.now(), ek=ref.child("events").push().key;
+    const now=Date.now()+srvOff, ek=ref.child("events").push().key;
     const up={studentId:sid,status:action,busId:profile.assignedBusId,updatedAt:now,scannedBy:currentUser.uid};
     up["events/"+ek]={status:action,at:now,by:currentUser.uid};
     await ref.update(up);
@@ -1100,14 +1127,14 @@ auth.onAuthStateChanged(user=>{
   clearListeners();
   if(gpsWatchId!==null){navigator.geolocation.clearWatch(gpsWatchId);gpsWatchId=null;}
   currentUser=user;profile=null;
-  if(!user){msg("authBadge",T("logged_out"));$("authBadge").className="pill bg-slate-800 text-slate-300";$("logoutBtn").classList.add("hidden");showOnly("loginView");return;}
+  if(!user){delete $("subtitle").dataset.keep;$("subtitle").textContent=T("tagline");msg("authBadge",T("logged_out"));$("authBadge").className="pill bg-slate-800 text-slate-300";$("logoutBtn").classList.add("hidden");showOnly("loginView");return;}
   msg("authBadge",T("online"));$("authBadge").className="pill bg-emerald-900 text-emerald-300";$("logoutBtn").classList.remove("hidden");
   const read=db.ref("users/"+user.uid).once("value");
   const wait=new Promise((_,rej)=>setTimeout(()=>rej(new Error("TIMEOUT: 10 sec me profile nahi aayi")),10000));
   Promise.race([read,wait]).then(snap=>{
     if(!snap.exists()){showOnly("profileError");msg("profileErrorText","UID ("+user.uid+") ka record database me nahi mila!");return;}
     profile=snap.val(); startSession(user.uid,profile.role); watchSchoolActive(profile.role,profile.schoolId);
-    msg("subtitle",String(profile.role||"").toUpperCase()+" PORTAL");
+    $("subtitle").dataset.keep="1";msg("subtitle",String(profile.role||"").toUpperCase()+" PORTAL");
     if(profile.role==="driver"){showOnly("driverView");loadDriver(profile);}
     else if(profile.role==="parent"){showOnly("parentView");loadParent(profile);}
     else if(profile.role==="admin"){showOnly("adminView");loadAdmin(profile);}
@@ -1123,7 +1150,18 @@ $("forgotBtn").onclick=()=>{
     .then(()=>msg("loginMsg","Password badalne ki link email par bhej di gayi (Spam bhi dekhein)."))
     .catch(err=>msg("loginMsg","Error: "+(err.code||err.message)));
 };
-$("logoutBtn").onclick=()=>auth.signOut();
+$("logoutBtn").onclick=()=>{Promise.resolve(gpsWatchId!==null?stopGps():null).catch(()=>{}).then(()=>auth.signOut());};
+setInterval(()=>{
+  if(!parentBus||!profile||profile.role!=="parent") return;
+  const on=parentBus.isTracking&&parentBus.updatedAt&&(Date.now()-parentBus.updatedAt<120000);
+  msg("pGpsStatus",on?T("online"):T("offline"));
+  const t=$("parentTripState"); t.textContent=on?T("trip_active"):T("trip_inactive");
+  t.className="pill "+(on?"bg-emerald-100 text-emerald-700":"bg-slate-200 text-slate-700");
+  renderParentStops(parentBus,on);
+},30000);
+let dayK=null;
+setInterval(()=>{const k=todayKey(); if(dayK===null){dayK=k;return;} if(k!==dayK&&gpsWatchId===null) location.reload();},60000);
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&gpsWatchId!==null) wake();});
 </script>
 </body>
 </html>
