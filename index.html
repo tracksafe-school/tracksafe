@@ -108,6 +108,7 @@ body{background:radial-gradient(1100px 600px at 15% -10%,#0b2a6b 0,#06112b 55%,#
           <select id="nsBus" class="field"></select>
           <button id="nsBtn" class="btn green w-full" data-i18n="add_student_qr">Add Student + QR</button>
           <p id="nsMsg" class="text-sm text-amber-300"></p>
+          <label class="pill bg-sky-800 text-white inline-block cursor-pointer">📥 CSV import (naam,class,section,bus)<input id="csvIn" type="file" accept=".csv,text/csv" class="hidden"></label>
         </div>
         <div class="space-y-2">
           <p class="text-sm font-semibold" data-i18n="add_bus">Add Bus</p>
@@ -179,7 +180,7 @@ body{background:radial-gradient(1100px 600px at 15% -10%,#0b2a6b 0,#06112b 55%,#
       <p id="qrTok" class="text-xs text-slate-400 break-all mb-3"></p>
       <button id="qrClose" class="btn blue">Band karo</button>
     </div>
-    <div class="card p-5"><div class="flex justify-between items-center mb-2"><h3 class="font-bold" data-i18n="students_h">Students</h3><button id="qrAll" class="pill bg-sky-800 text-white">🖨 सभी QR प्रिंट</button></div><div id="studentList" class="text-sm"></div></div>
+    <div class="card p-5"><div class="flex justify-between items-center mb-2"><h3 class="font-bold" data-i18n="students_h">Students</h3><button id="qrAll" class="pill bg-sky-800 text-white">🖨 सभी QR प्रिंट</button></div><input id="stuSearch" class="field mb-2" placeholder="🔍 Bachche ka naam khojein"><div id="studentList" class="text-sm"></div></div>
     <div class="hidden">
 
     </div>
@@ -216,6 +217,7 @@ body{background:radial-gradient(1100px 600px at 15% -10%,#0b2a6b 0,#06112b 55%,#
       <p class="text-xs font-bold uppercase text-sky-100" data-i18n="parent_app">Parent App</p>
       <h2 class="text-xl font-black" data-i18n="my_bus">My child's bus</h2>
       <button id="notifBtn" class="btn w-full mt-3" style="background:#fff;color:#1d4ed8" data-i18n="notif_btn">🔔 Turn on notifications</button>
+      <button id="leaveBtn" class="btn w-full mt-2" style="background:#fff;color:#b45309">🏠 आज बस नहीं लूँगा</button>
     </div>
     <div class="light p-4">
       <div class="flex justify-between items-center">
@@ -262,6 +264,7 @@ body{background:radial-gradient(1100px 600px at 15% -10%,#0b2a6b 0,#06112b 55%,#
       </div>
       <p id="gpsMessage" class="text-sm text-slate-500" data-i18n="gps_off">GPS is off.</p>
       <button id="sosBtn" class="btn red w-full text-lg" data-i18n="sos">🚨 EMERGENCY SOS</button>
+      <div id="absBox" class="text-sm"></div>
       <p id="sosMsg" class="text-sm font-semibold"></p>
     </div>
     <div class="light p-4 space-y-3">
@@ -523,6 +526,8 @@ function loadParent(p){
   const sel=$("childSelect");
   const open=sid=>{
     childListeners.forEach(r=>r.off());childListeners=[];parentBus=null;nearSent=false; prevAtt=undefined; prevTrip=undefined; curStopId=null;
+    curChild=sid;
+    {const lv=db.ref("schools/"+p.schoolId+"/leaves/"+todayKey()+"/"+sid); lv.on("value",s=>{leaveOn=s.exists();msg("leaveBtn",leaveOn?"✅ आज छुट्टी दर्ज है (रद्द करें)":"🏠 आज बस नहीं लूँगा");}); childListeners.push(lv);}
     msg("pAttendance",T("not_scanned")); msg("pAttTime","");
     db.ref("schools/"+p.schoolId+"/students/"+sid).once("value").then(ss=>{
       if(ss.exists()){const s=ss.val();curStopId=s.stopId||null; msg("pStudentName",s.name||sid);msg("pStudentMeta",((s.className||"")+" "+(s.section||"")).trim()||"Student");watchBus(p.schoolId,s.busId);}
@@ -617,8 +622,8 @@ function loadAdmin(p){
 let adminSchool=null, studentsCache={};
 function renderStudents(s){
   studentsCache=s.val()||{}; const ids=Object.keys(studentsCache); renderAcc();
-  renderNpChecks(ids);
-  $("studentList").innerHTML=ids.length?ids.map(id=>{const x=studentsCache[id];
+  if(!window.__srch) renderNpChecks(ids);
+  const q=($("stuSearch").value||"").toLowerCase(), fids=ids.filter(i=>(studentsCache[i].name||"").toLowerCase().includes(q));$("studentList").innerHTML=fids.length?fids.map(id=>{const x=studentsCache[id];
     return '<div class="flex justify-between items-center py-2 border-b border-slate-700/50"><span>🎓 '+esc(x.name||id)+' <span class="text-slate-400">('+esc(((x.className||"")+" "+(x.section||"")).trim())+' · '+esc(x.busId||"-")+')</span></span><button data-qr="'+esc(id)+'" class="pill bg-sky-900 text-sky-200">QR</button> <button data-es="'+esc(id)+'" class="pill bg-slate-700 text-white">Badlein</button> <button data-xs="'+esc(id)+'" class="pill bg-rose-800 text-white">Hatayein</button></div>';
   }).join(""):'<p class="text-slate-400">Abhi koi student nahi.</p>';
 }
@@ -725,7 +730,7 @@ $("sosBtn").onclick=()=>{
   else send();
 };
 
-let swReg=null, prevAtt, prevTrip, parentBus=null, nearSent=false;
+let swReg=null, prevAtt, prevTrip, parentBus=null, nearSent=false, curChild=null, leaveOn=false;
 function toast(t){
   const d=document.createElement("div");
   d.style.cssText="position:fixed;top:12px;left:12px;right:12px;z-index:9998;background:#1d4ed8;color:#fff;padding:12px 14px;border-radius:12px;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.4)";
@@ -1048,7 +1053,17 @@ function renderParentStops(bus,on){
   }
 }
 
+function loadAbsent(p){
+  const base="schools/"+p.schoolId, lr=db.ref(base+"/leaves/"+todayKey());
+  const stuQ=db.ref(base+"/students").orderByChild("busId").equalTo(p.assignedBusId);
+  lr.on("value",async ls=>{
+    const lv=ls.val()||{}, ss=(await stuQ.once("value")).val()||{};
+    const n=Object.keys(ss).filter(i=>lv[i]).map(i=>ss[i].name||i);
+    $("absBox").innerHTML=n.length?'<p class="font-bold text-amber-600">🏠 आज छुट्टी पर ('+n.length+'): '+esc(n.join(", "))+'</p>':'';
+  }); listeners.push(lr);
+}
 function loadDriver(p){
+  if(p.assignedBusId) loadAbsent(p);
   if(!p.assignedBusId) return;
   db.ref("schools/"+p.schoolId+"/buses/"+p.assignedBusId).once("value").then(bs=>{
     if(bs.exists()) msg("dBusName",bs.val().name||p.assignedBusId);
@@ -1083,7 +1098,16 @@ function stopGps(){
   $("gpsStart").disabled=false;$("gpsStop").disabled=true;
   return p;
 }
-$("gpsStart").onclick=startGps;$("gpsStop").onclick=stopGps;
+$("gpsStart").onclick=startGps;$("gpsStop").onclick=async()=>{
+  try{
+    const base="schools/"+profile.schoolId, d=todayKey();
+    const [ss,at,lv]=await Promise.all([db.ref(base+"/students").orderByChild("busId").equalTo(profile.assignedBusId).once("value"),db.ref(base+"/attendance/"+d).once("value"),db.ref(base+"/leaves/"+d).once("value")]);
+    const S=ss.val()||{},A=at.val()||{},L=lv.val()||{}, want=(typeof action!=="undefined"&&action==="dropped")?"dropped":"boarded";
+    const pend=Object.keys(S).filter(i=>{const st=A[i]&&A[i].status;return !L[i]&&(want==="dropped"?st!=="dropped":!st);}).map(i=>S[i].name||i);
+    if(pend.length&&!confirm("⚠️ Inka "+(want==="dropped"?"drop":"boarding")+" scan nahi hua ("+pend.length+"):\n"+pend.join(", ")+"\n\nFir bhi trip band karein?")) return;
+  }catch(e){}
+  stopGps();
+};
 function feedback(t,err){const f=$("scanFeedback");f.textContent=t;f.className="p-3 rounded-lg text-sm font-semibold text-center block "+(err?"bg-rose-100 text-rose-700":"bg-emerald-100 text-emerald-700");}
 async function processQr(token){
   if(busy) return; busy=true;
@@ -1149,6 +1173,27 @@ $("forgotBtn").onclick=()=>{
   auth.sendPasswordResetEmail(e)
     .then(()=>msg("loginMsg","Password badalne ki link email par bhej di gayi (Spam bhi dekhein)."))
     .catch(err=>msg("loginMsg","Error: "+(err.code||err.message)));
+};
+$("leaveBtn").onclick=()=>{
+  if(!curChild||!profile) return;
+  const rf=db.ref("schools/"+profile.schoolId+"/leaves/"+todayKey()+"/"+curChild);
+  (leaveOn?rf.remove():rf.set({at:Date.now()+srvOff,by:currentUser.uid})).catch(e=>alert("Error: "+e.message));
+};
+$("stuSearch").oninput=()=>{window.__srch=true;try{renderStudents({val:()=>studentsCache});}finally{window.__srch=false;}};
+$("csvIn").onchange=async e=>{
+  const f=e.target.files[0]; if(!f) return;
+  const rows=(await f.text()).split(/\r?\n/).map(l=>l.split(",").map(x=>x.trim())).filter(x=>x[0]);
+  if(rows.length&&/^(name|naam)/i.test(rows[0][0])) rows.shift();
+  const opts=[...$("nsBus").options]; let ok=0; const bad=[]; const sq=window.showQr; window.showQr=()=>{};
+  try{
+    for(const x of rows){
+      const o=opts.find(o=>o.value&&(o.value===x[3]||o.text.trim().toLowerCase()===(x[3]||"").toLowerCase()));
+      if(!o){bad.push(x[0]);continue;}
+      $("nsName").value=x[0];$("nsClass").value=x[1]||"";$("nsSec").value=x[2]||"";$("nsBus").value=o.value;
+      await $("nsBtn").onclick(); ok++;
+    }
+  }finally{window.showQr=sq;}
+  e.target.value=""; msg("nsMsg","✓ "+ok+" student import hue"+(bad.length?" | Bus nahi mili: "+bad.join(", "):""));
 };
 $("logoutBtn").onclick=()=>{Promise.resolve(gpsWatchId!==null?stopGps():null).catch(()=>{}).then(()=>auth.signOut());};
 setInterval(()=>{
