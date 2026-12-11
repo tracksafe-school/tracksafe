@@ -554,13 +554,13 @@ async function drawRoute(a,b,c,d){
     const j=await r.json(); if(!j.routes||!j.routes[0]) return;
     const pts=j.routes[0].geometry.coordinates.map(x=>[x[1],x[0]]);
     if(routeLine) routeLine.setLatLngs(pts); else routeLine=L.polyline(pts,{color:"#f59e0b",weight:6,opacity:0.9}).addTo(map);
-    $("dcDist").textContent=(j.routes[0].distance/1000).toFixed(1)+" km";
-  }catch(e){}
+    routeLine.setStyle({dashArray:null,weight:6}); $("dcDist").textContent=(j.routes[0].distance/1000).toFixed(1)+" km";
+  }catch(e){ const pts=[[a,b],[c,d]]; if(routeLine) routeLine.setLatLngs(pts); else routeLine=L.polyline(pts,{color:"#f59e0b",weight:5,dashArray:"8 8"}).addTo(map); }
 }
 function makeMap(id){
   if(typeof L==="undefined") return null;
   const m=L.map(id).setView([26.76,83.37],13);
-  L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png",{subdomains:"abcd",maxZoom:19,attribution:"© OpenStreetMap © CARTO"}).addTo(m);
+  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"}).addTo(m);
   setTimeout(()=>m.invalidateSize(),300);
   addMapTools(m);
   return m;
