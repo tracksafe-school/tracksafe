@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="hi">
 <head>
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0B1F3A"><link rel="apple-touch-icon" href="icon-192.png">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Nanhe Safar – सुरक्षित स्कूल बस</title>
@@ -35,6 +36,11 @@ body{background:radial-gradient(1100px 600px at 15% -10%,#0b2a6b 0,#06112b 55%,#
 </style>
 </head>
 <body>
+<div id="splash" style="position:fixed;inset:0;z-index:10000;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:56px 24px 40px;background:linear-gradient(#6fb3f2,#cfe8ff 55%,#e9f6e4);color:#fff;text-align:center">
+<div><h1 style="font-size:34px;font-weight:800;margin:0">Nanhe Safar</h1><p style="margin:10px 0 0;font-size:17px">अपने बच्चे की स्कूल बस को<br>रियल टाइम में ट्रैक करें</p></div>
+<svg viewBox="0 0 320 200" width="100%" style="max-width:360px" aria-hidden="true"><ellipse cx="60" cy="30" rx="34" ry="12" fill="#fff" opacity=".8"/><ellipse cx="250" cy="22" rx="40" ry="13" fill="#fff" opacity=".8"/><rect x="0" y="168" width="320" height="32" fill="#7cc576"/><rect x="205" y="84" width="100" height="86" fill="#c0563b"/><polygon points="198,84 255,52 312,84" fill="#8f3a28"/><rect x="243" y="130" width="24" height="40" fill="#5b2a1f"/><circle cx="255" cy="72" r="9" fill="#fff"/><rect x="215" y="100" width="18" height="18" fill="#cfe8ff"/><rect x="277" y="100" width="18" height="18" fill="#cfe8ff"/><rect x="18" y="104" width="176" height="64" rx="14" fill="#FFB020" stroke="#0B1F3A" stroke-width="3"/><rect x="30" y="114" width="28" height="24" rx="4" fill="#fff"/><rect x="66" y="114" width="28" height="24" rx="4" fill="#fff"/><rect x="102" y="114" width="28" height="24" rx="4" fill="#fff"/><rect x="138" y="114" width="42" height="24" rx="4" fill="#fff"/><rect x="18" y="146" width="176" height="6" fill="#0B1F3A"/><circle cx="58" cy="170" r="15" fill="#0B1F3A"/><circle cx="58" cy="170" r="6" fill="#fff"/><circle cx="154" cy="170" r="15" fill="#0B1F3A"/><circle cx="154" cy="170" r="6" fill="#fff"/></svg>
+<button id="splashGo" type="button" style="width:100%;max-width:360px;padding:16px;border:0;border-radius:16px;background:#2563eb;color:#fff;font-size:18px;font-weight:700">ट्रैकिंग शुरू करें</button>
+</div>
 <header class="max-w-5xl mx-auto px-4 py-3 flex justify-between items-center">
   <div class="flex items-center gap-3">
     <svg width="44" height="44" viewBox="0 0 44 44" aria-label="Nanhe Safar"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2563eb"/><stop offset="1" stop-color="#1e3a8a"/></linearGradient></defs><path d="M22 2l17 6v13c0 11-7.5 18.5-17 21C12.5 39.5 5 32 5 21V8z" fill="url(#lg)" stroke="#fbbf24" stroke-width="2"/><rect x="11" y="16" width="22" height="13" rx="3" fill="#fbbf24"/><rect x="13.5" y="18.5" width="5" height="4.5" rx="1" fill="#1e3a8a"/><rect x="20" y="18.5" width="5" height="4.5" rx="1" fill="#1e3a8a"/><rect x="26.5" y="18.5" width="4.5" height="4.5" rx="1" fill="#1e3a8a"/><circle cx="16.5" cy="30" r="2.5" fill="#0f172a"/><circle cx="28.5" cy="30" r="2.5" fill="#0f172a"/></svg>
@@ -338,6 +344,7 @@ $("langSel").innerHTML=Object.keys(LANGS).map(k=>'<option value="'+k+'">'+LANGS[
 $("langSel").onchange=()=>{lang=$("langSel").value; try{localStorage.setItem("ts_lang",lang);}catch(e){} applyLang();};
 applyLang();
 
+window.alert=function(m){const t=document.createElement("div");t.textContent=String(m);t.style.cssText="position:fixed;left:50%;bottom:90px;transform:translateX(-50%);max-width:88%;background:#0B1F3A;color:#fff;padding:12px 18px;border-radius:14px;font-size:14px;z-index:20000;box-shadow:0 6px 20px rgba(0,0,0,.35);text-align:center";document.body.appendChild(t);setTimeout(()=>t.remove(),3500);};
 const TBL=[
 ["Bus ki valid location abhi nahi mili.","Bus location not available yet.","बस की सही लोकेशन अभी नहीं मिली।","বাসের সঠিক অবস্থান এখনও পাওয়া যায়নি।","बसचे योग्य स्थान अजून मिळाले नाही."],
 ["Is account se koi bacha link nahi hai.","No child is linked to this account.","इस खाते से कोई बच्चा जुड़ा नहीं है।","এই অ্যাকাউন্টে কোনো সন্তান যুক্ত নেই।","या खात्याशी कोणतेही मूल जोडलेले नाही."],
@@ -444,6 +451,51 @@ const TBL=[
 ["Chalu trip:", "Active trips:", "चालू ट्रिप:", "চালু ট্রিপ:", "सुरू ट्रिप:"],
 ["Update:", "Updated:", "अपडेट:", "আপডেট:", "अपडेट:"],
 ["Abhi tak data nahi", "No data yet", "अभी तक डेटा नहीं", "এখনও কোনো তথ্য নেই", "अजून डेटा नाही"],
+[" student import hue", " students imported", " बच्चे जोड़े गए", " জন শিক্ষার্থী যোগ হয়েছে", " विद्यार्थी जोडले गेले"],
+[" | Bus ka naam nahi mila - ", " | Bus not found - ", " | बस नहीं मिली - ", " | বাস পাওয়া যায়নি - ", " | बस सापडली नाही - "],
+["Aapko koi bus assign nahi hai. Admin se sampark karein.", "No bus is assigned to you. Please contact the admin.", "आपको कोई बस असाइन नहीं है। कृपया एडमिन से संपर्क करें।", "আপনার কোনো বাস বরাদ্দ নেই। অ্যাডমিনের সাথে যোগাযোগ করুন।", "तुम्हाला कोणतीही बस नेमून दिलेली नाही. कृपया अ‍ॅडमिनशी संपर्क करा."],
+["Bachcha", "Student", "बच्चा", "শিক্ষার্থী", "विद्यार्थी"],
+["Bachche chunein (ek ya zyada):", "Select students (one or more):", "बच्चे चुनें (एक या ज़्यादा):", "শিক্ষার্থী বেছে নিন (এক বা একাধিক):", "विद्यार्थी निवडा (एक किंवा अधिक):"],
+["Chalu schools", "Active schools", "चालू स्कूल", "সক্রিয় স্কুল", "सुरू शाळा"],
+["Chalu trips", "Active trips", "चालू ट्रिप", "চলমান ট্রিপ", "सुरू असलेल्या ट्रिप"],
+["Chhota link nahi chalta. Google Maps me jagah dabakar coordinates copy karke paste karein.", "Short links don't work. Long-press the place in Google Maps, copy the coordinates and paste them here.", "छोटा लिंक नहीं चलता। Google Maps में जगह को देर तक दबाकर coordinates कॉपी करें और यहाँ पेस्ट करें।", "ছোট লিংক কাজ করে না। Google Maps-এ জায়গাটি চেপে ধরে কোঅর্ডিনেট কপি করে এখানে পেস্ট করুন।", "छोटी लिंक चालत नाही. Google Maps मध्ये जागा दाबून धरा, coordinates कॉपी करा आणि येथे पेस्ट करा."],
+["Driver banayein", "Create driver", "ड्राइवर बनाएँ", "ড্রাইভার তৈরি করুন", "ड्रायव्हर तयार करा"],
+["Driver ka mobile number", "Driver's mobile number", "ड्राइवर का मोबाइल नंबर", "ড্রাইভারের মোবাইল নম্বর", "ड्रायव्हरचा मोबाइल नंबर"],
+["Ek baar me adhiktam 31 din.", "Maximum 31 days at a time.", "एक बार में अधिकतम 31 दिन।", "একবারে সর্বোচ্চ ৩১ দিন।", "एका वेळी जास्तीत जास्त ३१ दिवस."],
+["Jagah chun li gayi: ", "Place selected: ", "जगह चुन ली गई: ", "জায়গা বেছে নেওয়া হয়েছে: ", "जागा निवडली: "],
+["Jagah chun li gayi. Neeche stop ka naam likhein.", "Place selected. Enter the stop name below.", "जगह चुन ली गई। नीचे स्टॉप का नाम लिखें।", "জায়গা বেছে নেওয়া হয়েছে। নিচে স্টপের নাম লিখুন।", "जागा निवडली. खाली थांब्याचे नाव लिहा."],
+["Khoj nahi ho payi. Internet jaanchkar dobara koshish karein.", "Search failed. Check your internet and try again.", "खोज नहीं हो पाई। इंटरनेट जाँचकर दोबारा कोशिश करें।", "খোঁজা যায়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।", "शोध होऊ शकला नाही. इंटरनेट तपासून पुन्हा प्रयत्न करा."],
+["Khoj rahe hain...", "Searching...", "खोज रहे हैं...", "খোঁজা হচ্ছে...", "शोधत आहे..."],
+["Khojein", "Search", "खोजें", "খুঁজুন", "शोधा"],
+["Koi jagah nahi mili. Shahar ke naam ke saath likhkar dekhein.", "No place found. Try adding the city name.", "कोई जगह नहीं मिली। शहर के नाम के साथ लिखकर देखें।", "কোনো জায়গা পাওয়া যায়নি। শহরের নামসহ লিখে দেখুন।", "कोणतीही जागा सापडली नाही. शहराच्या नावासह लिहून पहा."],
+["Location nahi mili. GPS aur location permission chalu karein.", "Couldn't get location. Turn on GPS and location permission.", "लोकेशन नहीं मिली। GPS और लोकेशन की अनुमति चालू करें।", "লোকেশন পাওয়া যায়নি। GPS ও লোকেশন অনুমতি চালু করুন।", "लोकेशन मिळाले नाही. GPS आणि लोकेशन परवानगी चालू करा."],
+["Parent banayein", "Create parent", "पैरेंट बनाएँ", "অভিভাবক তৈরি করুন", "पालक तयार करा"],
+["Pehle bus chunein.", "Please select a bus first.", "पहले बस चुनें।", "আগে বাস বেছে নিন।", "आधी बस निवडा."],
+["Popup block hai. Allow karein.", "Popup is blocked. Please allow it.", "पॉप-अप बंद है। अनुमति दें।", "পপ-আপ বন্ধ আছে। অনুমতি দিন।", "पॉप-अप बंद आहे. परवानगी द्या."],
+["Print ke liye koi QR nahi mila.", "No QR found to print.", "प्रिंट के लिए कोई QR नहीं मिला।", "প্রিন্টের জন্য কোনো QR পাওয়া যায়নি।", "प्रिंटसाठी कोणताही QR सापडला नाही."],
+["Report dekhein", "View report", "रिपोर्ट देखें", "রিপোর্ট দেখুন", "अहवाल पहा"],
+["Role samajh nahi aaya: ", "Unknown role: ", "रोल समझ नहीं आया: ", "ভূমিকা বোঝা যায়নি: ", "भूमिका समजली नाही: "],
+["Save karein", "Save", "सेव करें", "সংরক্ষণ করুন", "सेव्ह करा"],
+["School + Admin banayein", "Create school + admin", "स्कूल + एडमिन बनाएँ", "স্কুল + অ্যাডমিন তৈরি করুন", "शाळा + अ‍ॅडमिन तयार करा"],
+["Schools ki suchi", "Schools list", "स्कूलों की सूची", "স্কুলের তালিকা", "शाळांची यादी"],
+["Stop jodein", "Add stop", "स्टॉप जोड़ें", "স্টপ যোগ করুন", "थांबा जोडा"],
+["Stop ka naam", "Stop name", "स्टॉप का नाम", "স্টপের নাম", "थांब्याचे नाव"],
+["Total bachche", "Total students", "कुल बच्चे", "মোট শিক্ষার্থী", "एकूण विद्यार्थी"],
+["Fir bhi trip band karein?", "Stop the trip anyway?", "फिर भी ट्रिप बंद करें?", "তবুও ট্রিপ বন্ধ করবেন?", "तरीही ट्रिप बंद करायची?"],
+["Inka drop scan nahi hua (", "Drop not scanned for (", "इनका ड्रॉप स्कैन नहीं हुआ (", "এদের ড্রপ স্ক্যান হয়নি (", "यांचा ड्रॉप स्कॅन झाला नाही ("],
+["Inka boarding scan nahi hua (", "Boarding not scanned for (", "इनकी बोर्डिंग स्कैन नहीं हुई (", "এদের বোর্ডিং স্ক্যান হয়নি (", "यांची बोर्डिंग स्कॅन झाली नाही ("],
+["✓ Save ho gaya", "✓ Saved", "✓ सेव हो गया", "✓ সংরক্ষিত হয়েছে", "✓ सेव्ह झाले"],
+["👥 Accounts banayein", "👥 Create accounts", "👥 अकाउंट बनाएँ", "👥 অ্যাকাউন্ট তৈরি করুন", "👥 खाती तयार करा"],
+["👥 Driver / Parent ki suchi", "👥 Driver / Parent list", "👥 ड्राइवर / पैरेंट की सूची", "👥 ড্রাইভার / অভিভাবকের তালিকা", "👥 ड्रायव्हर / पालकांची यादी"],
+["📍 Yahin", "📍 Here", "📍 यहीं", "📍 এখানে", "📍 येथेच"],
+["📞 Bus ka driver contact (parent ke \"Call Driver\" ke liye)", "📞 Bus driver contact (for the parent's \"Call Driver\" button)", "📞 बस के ड्राइवर का संपर्क (पैरेंट के \"Call Driver\" के लिए)", "📞 বাসের ড্রাইভারের যোগাযোগ (অভিভাবকের \"Call Driver\" বোতামের জন্য)", "📞 बस ड्रायव्हरचा संपर्क (पालकांच्या \"Call Driver\" साठी)"],
+["📥 CSV import (naam,class,section,bus)", "📥 CSV import (name,class,section,bus)", "📥 CSV इंपोर्ट (नाम,क्लास,सेक्शन,बस)", "📥 CSV ইমপোর্ট (নাম,ক্লাস,সেকশন,বাস)", "📥 CSV इंपोर्ट (नाव,वर्ग,विभाग,बस)"],
+["🔍 Bachche ka naam khojein", "🔍 Search student name", "🔍 बच्चे का नाम खोजें", "🔍 শিক্ষার্থীর নাম খুঁজুন", "🔍 विद्यार्थ्याचे नाव शोधा"],
+["🔍 Jagah ka naam ya coordinates", "🔍 Place name or coordinates", "🔍 जगह का नाम या coordinates", "🔍 জায়গার নাম বা কোঅর্ডিনেট", "🔍 जागेचे नाव किंवा coordinates"],
+["🔍 Jagah khojein (jaise Gandhi Chowk, Gorakhpur)", "🔍 Search a place (e.g. Gandhi Chowk, Gorakhpur)", "🔍 जगह खोजें (जैसे गांधी चौक, गोरखपुर)", "🔍 জায়গা খুঁজুন (যেমন Gandhi Chowk, Gorakhpur)", "🔍 जागा शोधा (उदा. Gandhi Chowk, Gorakhpur)"],
+["🚏 Is jagah ko stop banayein", "🚏 Make this place a stop", "🚏 इस जगह को स्टॉप बनाएँ", "🚏 এই জায়গাটিকে স্টপ করুন", "🚏 ही जागा थांबा करा"],
+["📷 Driver ki photo", "📷 Driver photo", "📷 ड्राइवर की फ़ोटो", "📷 ড্রাইভারের ছবি", "📷 ड्रायव्हरचा फोटो"],
+["Photo nahi khul payi.", "Could not open the photo.", "फ़ोटो नहीं खुल पाई।", "ছবি খোলা যায়নি।", "फोटो उघडता आला नाही."]
 ];
 const LT={en:{},hi:{},bn:{},mr:{}}, ORIG=new WeakMap();
 TBL.forEach(r=>{["en","hi","bn","mr"].forEach((L,i)=>{LT[L][r[0]]=r[i+1];});});
@@ -1123,7 +1175,7 @@ $("stList").onclick=e=>{
 function hav(a,b,c,d){const R=6371,x=Math.PI/180,dl=(c-a)*x,dg=(d-b)*x;const q=Math.sin(dl/2)**2+Math.cos(a*x)*Math.cos(c*x)*Math.sin(dg/2)**2;return 2*R*Math.asin(Math.sqrt(q));}
 function renderParentStops(bus,on){
   $("dcBus").textContent=bus.name||"—"; $("dcDrv").textContent=bus.driverName||"—"; $("dcEta").textContent="—"; $("dcDist").textContent="—";
-  {const ph=String(bus.driverPhone||"").replace(/[^\d+]/g,""), cl=$("dcCall"); if(ph){cl.href="tel:"+ph;cl.classList.remove("hidden");}else cl.classList.add("hidden");}
+  {const ph=String(bus.driverPhone||"").replace(/[^\d+]/g,""), cl=$("dcCall"); if(ph){cl.href="tel:"+ph;cl.classList.remove("hidden");$("dcDrv").textContent=(bus.driverName||"—")+" • "+ph;}else cl.classList.add("hidden");}
   const st=bus.stops||{}, ks=Object.keys(st).sort((a,b)=>(st[a].order||0)-(st[b].order||0));
   $("pStops").innerHTML=ks.length?ks.map((k,i)=>(i+1)+". 🚏 "+esc(st[k].name)+(k===curStopId?' <b>'+esc(T("my_stop"))+'</b>':"")).join("<br>"):esc(T("no_stops"));
   const mine=curStopId&&st[curStopId];
@@ -1338,11 +1390,45 @@ $("aStopBtn").onclick=async()=>{
   }catch(e){msg("aStopMsg","Error: "+e.message);}
 };
 setInterval(()=>{const a=$("dcBusSel"),b=$("ndBus"); if(a&&b&&a.options.length!==b.options.length) a.innerHTML=b.innerHTML;},1500);
+$("dcBusSel").onchange=async()=>{
+  const b=$("dcBusSel").value; if(!b) return;
+  try{const bs=await db.ref("schools/"+adminSchool+"/buses/"+b).once("value"); const v=bs.val()||{}; $("dcName").value=v.driverName||""; $("dcPhone").value=v.driverPhone||"";}catch(e){}
+};
 $("dcSave").onclick=async()=>{
   const b=$("dcBusSel").value; if(!b){msg("dcMsg","Pehle bus chunein.");return;}
   try{await db.ref("schools/"+adminSchool+"/buses/"+b).update({driverName:$("dcName").value.trim(),driverPhone:$("dcPhone").value.trim()});msg("dcMsg","✓ Save ho gaya");}
   catch(e){msg("dcMsg","Error: "+e.message);}
 };
+function hideSplash(){const e=$("splash");if(e){e.remove();try{sessionStorage.setItem("ns_splash","1");}catch(x){}}}
+try{if(sessionStorage.getItem("ns_splash")) hideSplash();}catch(x){}
+{const g=$("splashGo"); if(g) g.onclick=hideSplash;}
+auth.onAuthStateChanged(u=>{if(u) hideSplash();});
+const SOCIAL={instagram:"https://www.instagram.com/Nanhesafarofficial",facebook:"https://www.facebook.com/share/18kMKQw4ET/",youtube:"https://www.youtube.com/@nanhesafarofficial",email:"nanhesafaroofficial@gmail.com",phone:"8795240896"};
+(function(){
+  const ic={
+    ig:["radial-gradient(circle at 30% 107%,#fdf497 0%,#fdf497 5%,#fd5949 45%,#d6249f 60%,#285AEB 90%)",'<rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="#fff" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="#fff" stroke-width="2"/><circle cx="17.5" cy="6.5" r="1" fill="#fff"/>'],
+    fb:["#1877F2",'<path fill="#fff" d="M14 8h2.5V5H14c-2.5 0-4 1.5-4 4v1.5H8v3h2V21h3.2v-7.5h2.4l.5-3H13.2V9c0-.7.3-1 .8-1z"/>'],
+    yt:["transparent",'<rect x="1" y="4" width="22" height="16" rx="5" fill="#FF0000"/><polygon points="10,8.5 16,12 10,15.5" fill="#fff"/>'],
+    em:["#FFB020",'<rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="#0B1F3A" stroke-width="2"/><polyline points="3,7 12,13 21,7" fill="none" stroke="#0B1F3A" stroke-width="2"/>'],
+    ph:["#1E9E4A",'<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>']
+  };
+  const row=(k,label,href)=>{
+    const a=document.createElement(href?"a":"div");
+    if(href){a.href=href; if(/^http/.test(href)){a.target="_blank"; a.rel="noopener";}}
+    a.style.cssText="display:flex;align-items:center;gap:10px;padding:6px 0;color:inherit;text-decoration:none;font-size:14px";
+    a.innerHTML='<span style="width:34px;height:34px;border-radius:'+(k==="fb"?"50%":"8px")+';background:'+ic[k][0]+';display:flex;align-items:center;justify-content:center;flex:none"><svg width="'+(k==="yt"?34:20)+'" height="'+(k==="yt"?34:20)+'" viewBox="0 0 24 24" aria-hidden="true">'+ic[k][1]+'</svg></span><span>'+label+'</span>';
+    return a;
+  };
+  const f=document.createElement("div"); f.id="nsFooter";
+  f.style.cssText="max-width:640px;margin:24px auto 40px;padding:16px 20px;border-radius:18px;background:rgba(11,31,58,.92);color:#fff";
+  f.innerHTML='<div style="font-weight:800;font-size:16px;margin-bottom:6px">Nanhe Safar से जुड़ें</div>';
+  f.appendChild(row("ig","Instagram: @Nanhesafarofficial",SOCIAL.instagram));
+  f.appendChild(row("fb","Facebook: Nanhe Safar",SOCIAL.facebook));
+  f.appendChild(row("yt","YouTube: Nanhe Safar",SOCIAL.youtube));
+  f.appendChild(row("em",SOCIAL.email,"mailto:"+SOCIAL.email));
+  f.appendChild(row("ph",SOCIAL.phone,"tel:"+SOCIAL.phone));
+  document.body.appendChild(f);
+})();
 $("leaveBtn").onclick=()=>{
   if(!curChild||!profile) return;
   const rf=db.ref("schools/"+profile.schoolId+"/leaves/"+todayKey()+"/"+curChild);
@@ -1362,7 +1448,7 @@ $("csvIn").onchange=async e=>{
       await $("nsBtn").onclick(); ok++;
     }
   }finally{window.showQr=sq;}
-  e.target.value=""; msg("nsMsg","✓ "+ok+" student import hue"+(bad.length?" | Bus nahi mili: "+bad.join(", "):""));
+  e.target.value=""; msg("nsMsg","✓ "+ok+" student import hue"+(bad.length?" | Bus ka naam nahi mila - "+bad.join(", "):""));
 };
 $("logoutBtn").onclick=()=>{Promise.resolve(gpsWatchId!==null?stopGps():null).catch(()=>{}).then(()=>auth.signOut());};
 setInterval(()=>{
