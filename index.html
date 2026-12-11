@@ -124,6 +124,14 @@ body{background:radial-gradient(1100px 600px at 15% -10%,#0b2a6b 0,#06112b 55%,#
     </div>
     <div class="card p-5 space-y-3">
       <h3 class="font-bold" data-i18n="acc_h">👥 Accounts banayein</h3>
+      <div class="space-y-2 pb-3 mb-3 border-b border-slate-700">
+        <p class="text-sm font-semibold">📞 Bus ka driver contact (parent ke "Call Driver" ke liye)</p>
+        <select id="dcBusSel" class="field"></select>
+        <input id="dcName" class="field" placeholder="Driver ka naam">
+        <input id="dcPhone" class="field" type="tel" placeholder="Driver ka mobile number">
+        <button id="dcSave" type="button" class="btn green w-full">Save karein</button>
+        <p id="dcMsg" class="text-sm text-amber-300"></p>
+      </div>
       <div class="grid md:grid-cols-2 gap-5">
         <div class="space-y-2">
           <p class="text-sm font-semibold" data-i18n="drv_acc">Driver account</p>
@@ -246,6 +254,12 @@ body{background:radial-gradient(1100px 600px at 15% -10%,#0b2a6b 0,#06112b 55%,#
       <div class="flex justify-between items-center px-1 mb-2"><h3 class="font-bold" data-i18n="live_loc">Bus Live Location</h3><button id="recenterBtn" class="text-xs bg-slate-200 px-3 py-1 rounded" data-i18n="recenter">Recenter</button></div>
       <div id="map" class="map"></div>
       <p id="mapMessage" class="text-xs text-slate-500 mt-2" data-i18n="loc_loading">Loading bus location...</p>
+      <div id="drvCard" class="mt-3 rounded-2xl bg-white p-3" style="color:#0b1f3a;box-shadow:0 2px 10px rgba(0,0,0,.12)">
+        <div class="flex items-center gap-3"><div class="w-12 h-12 rounded-full flex items-center justify-center text-white text-xl" style="background:#2563eb">🚌</div>
+        <div class="text-sm"><p><span class="text-slate-500">Bus: </span><b id="dcBus">—</b></p><p><span class="text-slate-500">Driver: </span><b id="dcDrv">—</b></p></div></div>
+        <div class="flex justify-between text-sm mt-2"><span>⏱ ETA: <b id="dcEta">—</b></span><span>📍 <b id="dcDist">—</b></span></div>
+        <a id="dcCall" href="#" class="hidden block text-center mt-2 py-3 rounded-xl font-bold text-white" style="background:#22a55b">📞 Call Driver</a>
+      </div>
     </div>
     <div class="light p-4">
       <h3 class="font-bold mb-2" data-i18n="journey">Journey Status</h3>
@@ -529,10 +543,24 @@ function addMapTools(m){
   }});
   m.addControl(new Tools());
 }
+document.head.appendChild(Object.assign(document.createElement("style"),{textContent:".ns-bus{position:absolute;transform:translate(-50%,-50%);filter:drop-shadow(0 2px 3px rgba(0,0,0,.45))}.ns-pin{position:absolute;transform:translate(-50%,-100%);display:flex;flex-direction:column;align-items:center;font-size:26px;white-space:nowrap}.ns-pin span{font-size:12px;font-weight:800;color:#0b1f3a;background:rgba(255,255,255,.92);padding:1px 6px;border-radius:8px;box-shadow:0 1px 3px rgba(0,0,0,.3)}"}));
+const BUS_SVG='<div class="ns-bus"><svg width="46" height="30" viewBox="0 0 46 30"><rect x="1" y="2" width="44" height="21" rx="6" fill="#FFB020" stroke="#0b1f3a" stroke-width="2"/><rect x="6" y="6" width="8" height="7" rx="1.5" fill="#fff"/><rect x="17" y="6" width="8" height="7" rx="1.5" fill="#fff"/><rect x="28" y="6" width="8" height="7" rx="1.5" fill="#fff"/><circle cx="12" cy="24" r="4.5" fill="#0b1f3a"/><circle cx="34" cy="24" r="4.5" fill="#0b1f3a"/></svg></div>';
+const busIcon=()=>L.divIcon({className:"",html:BUS_SVG,iconSize:[0,0]});
+let routeLine=null, routeAt=0;
+async function drawRoute(a,b,c,d){
+  if(!map||Date.now()-routeAt<25000) return; routeAt=Date.now();
+  try{
+    const r=await fetch("https://router.project-osrm.org/route/v1/driving/"+b+","+a+";"+d+","+c+"?overview=full&geometries=geojson");
+    const j=await r.json(); if(!j.routes||!j.routes[0]) return;
+    const pts=j.routes[0].geometry.coordinates.map(x=>[x[1],x[0]]);
+    if(routeLine) routeLine.setLatLngs(pts); else routeLine=L.polyline(pts,{color:"#f59e0b",weight:6,opacity:0.9}).addTo(map);
+    $("dcDist").textContent=(j.routes[0].distance/1000).toFixed(1)+" km";
+  }catch(e){}
+}
 function makeMap(id){
   if(typeof L==="undefined") return null;
   const m=L.map(id).setView([26.76,83.37],13);
-  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19}).addTo(m);
+  L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png",{subdomains:"abcd",maxZoom:19,attribution:"© OpenStreetMap © CARTO"}).addTo(m);
   setTimeout(()=>m.invalidateSize(),300);
   addMapTools(m);
   return m;
@@ -544,7 +572,7 @@ function updateMap(bus){
   if(!map){map=makeMap("map"); if(map) map.on("dragstart",()=>{autoRecenter=false;});}
   if(!map) return;
   const p=[bus.lat,bus.lng]; lastBusPos=p;
-  if(!busMarker) busMarker=L.marker(p).addTo(map); else busMarker.setLatLng(p);
+  if(!busMarker) busMarker=L.marker(p,{icon:busIcon()}).addTo(map); else busMarker.setLatLng(p);
   if(autoRecenter) map.setView(p,16);
   msg("mapMessage","Last GPS update: "+niceTime(bus.updatedAt));
 }
@@ -649,7 +677,7 @@ function loadAdmin(p){
       const b=data[id];
       if(amap&&typeof b.lat==="number"&&typeof b.lng==="number"){
         const pt=[b.lat,b.lng];
-        if(!aMarkers[id]) aMarkers[id]=L.marker(pt).addTo(amap).bindTooltip(esc(b.name||id),{permanent:true,direction:"top"}); else aMarkers[id].setLatLng(pt);
+        if(!aMarkers[id]) aMarkers[id]=L.marker(pt,{icon:busIcon()}).addTo(amap).bindTooltip(esc(b.name||id),{permanent:true,direction:"top"}); else aMarkers[id].setLatLng(pt);
       }
     });
     Object.keys(aMarkers).forEach(k=>{if(!data[k]){amap.removeLayer(aMarkers[k]);delete aMarkers[k];}});
@@ -1094,22 +1122,25 @@ $("stList").onclick=e=>{
 };
 function hav(a,b,c,d){const R=6371,x=Math.PI/180,dl=(c-a)*x,dg=(d-b)*x;const q=Math.sin(dl/2)**2+Math.cos(a*x)*Math.cos(c*x)*Math.sin(dg/2)**2;return 2*R*Math.asin(Math.sqrt(q));}
 function renderParentStops(bus,on){
+  $("dcBus").textContent=bus.name||"—"; $("dcDrv").textContent=bus.driverName||"—"; $("dcEta").textContent="—"; $("dcDist").textContent="—";
+  {const ph=String(bus.driverPhone||"").replace(/[^\d+]/g,""), cl=$("dcCall"); if(ph){cl.href="tel:"+ph;cl.classList.remove("hidden");}else cl.classList.add("hidden");}
   const st=bus.stops||{}, ks=Object.keys(st).sort((a,b)=>(st[a].order||0)-(st[b].order||0));
   $("pStops").innerHTML=ks.length?ks.map((k,i)=>(i+1)+". 🚏 "+esc(st[k].name)+(k===curStopId?' <b>'+esc(T("my_stop"))+'</b>':"")).join("<br>"):esc(T("no_stops"));
   const mine=curStopId&&st[curStopId];
   if(!mine) msg("pEta",T("eta_none"));
   else if(typeof bus.lat!=="number") msg("pEta",T("eta_wait"));
-  else if(!on) msg("pEta",T("eta_idle"));
+  else if(!on){msg("pEta",T("eta_idle"));if(routeLine&&map){map.removeLayer(routeLine);routeLine=null;}}
   else{
     const km=hav(bus.lat,bus.lng,mine.lat,mine.lng), sp=Math.max(typeof bus.speed==="number"?bus.speed:0,15);
     const m=Math.max(1,Math.round(km/sp*60));
     if(km<0.5&&!nearSent){nearSent=true;notify(T("bus_update"),T("near"));} if(km>=1) nearSent=false;
+    $("dcEta").textContent=km<0.1?"✓":m+" min"; $("dcDist").textContent=km.toFixed(1)+" km"; drawRoute(bus.lat,bus.lng,mine.lat,mine.lng);
     msg("pEta",km<0.1?T("eta_arrived"):T("eta_val").replace("{m}",m).replace("{d}",km.toFixed(1)));
   }
   if(map){
     if(!stopLayerP) stopLayerP=L.layerGroup().addTo(map);
     stopLayerP.clearLayers();
-    ks.forEach(k=>{const s=st[k]; if(typeof s.lat==="number") L.circleMarker([s.lat,s.lng],{radius:k===curStopId?10:7,color:k===curStopId?"#16a34a":"#f59e0b",fillOpacity:0.9}).bindTooltip(String(s.name)).addTo(stopLayerP);});
+    ks.forEach(k=>{const s=st[k]; if(typeof s.lat==="number") (k===curStopId?L.marker([s.lat,s.lng],{icon:L.divIcon({className:"",html:'<div class="ns-pin">🏠<span>'+esc(String(s.name))+'</span></div>',iconSize:[0,0]})}):L.circleMarker([s.lat,s.lng],{radius:7,color:"#f59e0b",fillOpacity:0.9}).bindTooltip(String(s.name))).addTo(stopLayerP);});
   }
 }
 
@@ -1305,6 +1336,12 @@ $("aStopBtn").onclick=async()=>{
     msg("aStopMsg","✓ Stop jud gaya"); $("aStopName").value="";
     if(amarker){amap.removeLayer(amarker);amarker=null;} apick=null; $("aStopBox").classList.add("hidden");
   }catch(e){msg("aStopMsg","Error: "+e.message);}
+};
+setInterval(()=>{const a=$("dcBusSel"),b=$("ndBus"); if(a&&b&&a.options.length!==b.options.length) a.innerHTML=b.innerHTML;},1500);
+$("dcSave").onclick=async()=>{
+  const b=$("dcBusSel").value; if(!b){msg("dcMsg","Pehle bus chunein.");return;}
+  try{await db.ref("schools/"+adminSchool+"/buses/"+b).update({driverName:$("dcName").value.trim(),driverPhone:$("dcPhone").value.trim()});msg("dcMsg","✓ Save ho gaya");}
+  catch(e){msg("dcMsg","Error: "+e.message);}
 };
 $("leaveBtn").onclick=()=>{
   if(!curChild||!profile) return;
