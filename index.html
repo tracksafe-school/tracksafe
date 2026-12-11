@@ -535,7 +535,7 @@ function addMapTools(m){
     mk("📍","Meri location","ns-loc",()=>mapLocate(m));
     mk("⛶","Full screen","ns-fs",a=>mapFull(m,a));
     mk("🛰","Satellite","ns-sat",a=>{
-      if(!m._sat) m._sat=L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",{maxZoom:19,attribution:"Tiles © Esri"});
+      if(!m._sat) m._sat=L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",{maxZoom:19,maxNativeZoom:17,attribution:"Tiles © Esri"});
       if(m.hasLayer(m._sat)){m.removeLayer(m._sat);a.style.background="#fff";}else{m._sat.addTo(m);a.style.background="#cfe3ff";}
     });
     L.DomEvent.disableClickPropagation(bar);
