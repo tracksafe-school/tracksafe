@@ -31,6 +31,7 @@ body{background:radial-gradient(1100px 600px at 15% -10%,#0b2a6b 0,#06112b 55%,#
 .pill{display:inline-block;font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px}
 .hidden{display:none!important}
 #dbg{display:none;position:fixed;left:0;right:0;bottom:0;max-height:30vh;overflow:auto;background:#000;color:#fbbf24;font:12px monospace;padding:8px;z-index:9999;white-space:pre-wrap}
+.ns-full{position:fixed!important;top:0;left:0;width:100vw!important;height:100vh!important;z-index:9999;border-radius:0!important}
 </style>
 </head>
 <body>
@@ -170,6 +171,8 @@ body{background:radial-gradient(1100px 600px at 15% -10%,#0b2a6b 0,#06112b 55%,#
       <select id="stBus" class="field"></select>
       <input id="stName" class="field" placeholder="Stop ka naam (jaise Gandhi Chowk)">
       <p class="text-xs text-slate-400">Neeche nakshe par stop ki jagah par tap karein, phir "Stop jodein" dabayein.</p>
+      <div class="flex gap-2"><input id="stSearch" class="field" style="flex:1;min-width:0" placeholder="🔍 Jagah khojein (jaise Gandhi Chowk, Gorakhpur)"><button id="stSearchBtn" type="button" class="btn green" style="width:auto;padding:0 16px">Khojein</button></div>
+      <div id="stResults" class="text-sm"></div>
       <div id="smap" class="map"></div>
       <button id="stBtn" class="btn green w-full" data-i18n="add_stop">Stop jodein</button>
       <p id="stMsg" class="text-sm text-amber-300"></p>
@@ -196,7 +199,15 @@ body{background:radial-gradient(1100px 600px at 15% -10%,#0b2a6b 0,#06112b 55%,#
     </div>
     <div class="card p-3">
       <div class="flex justify-between items-center px-2 mb-2"><h3 class="font-bold" data-i18n="live_track">📍 Live Bus Tracking</h3><span><button id="fitBtn" class="pill bg-sky-800 text-white mr-1" data-i18n="show_all">Sabhi bus dikhayein</button><span class="pill bg-emerald-900 text-emerald-300" data-i18n="live">● Live</span></span></div>
+      <div class="flex gap-2 mb-2"><input id="aSearch" class="field" style="flex:1;min-width:0" placeholder="🔍 Jagah khojein (jaise Gandhi Chowk, Gorakhpur)"><button id="aSearchBtn" type="button" class="btn green" style="width:auto;padding:0 16px">Khojein</button></div>
+      <div id="aResults" class="text-sm"></div>
       <div id="amap" class="map"></div>
+      <div id="aStopBox" class="hidden mt-2 space-y-2">
+        <input id="aStopName" class="field" placeholder="Stop ka naam">
+        <select id="aStopBus" class="field"></select>
+        <button id="aStopBtn" type="button" class="btn green w-full">🚏 Is jagah ko stop banayein</button>
+        <p id="aStopMsg" class="text-sm text-amber-300"></p>
+      </div>
     </div>
     <div class="grid md:grid-cols-2 gap-4">
       <div class="card p-5">
@@ -480,11 +491,46 @@ const niceTime=ts=>ts?new Date(ts).toLocaleTimeString():"N/A";
 function showOnly(id){["loginView","profileError","parentView","driverView","adminView","ownerView"].forEach(x=>$(x).classList.toggle("hidden",x!==id));}
 let childListeners=[];
 function clearListeners(){listeners.forEach(r=>r.off());listeners=[];childListeners.forEach(r=>r.off());childListeners=[];}
+function mapLocate(m){
+  if(!navigator.geolocation){alert("GPS support nahi hai.");return;}
+  navigator.geolocation.getCurrentPosition(p=>{
+    const ll=[p.coords.latitude,p.coords.longitude], ac=p.coords.accuracy||20;
+    if(m._me){m._me.setLatLng(ll);m._acc.setLatLng(ll).setRadius(ac);}
+    else{
+      m._acc=L.circle(ll,{radius:ac,weight:1,color:"#1a73e8",fillOpacity:0.12}).addTo(m);
+      m._me=L.circleMarker(ll,{radius:8,color:"#fff",weight:3,fillColor:"#1a73e8",fillOpacity:1}).addTo(m);
+    }
+    m.setView(ll,Math.max(m.getZoom(),17));
+  },()=>alert("Location nahi mili. GPS aur location permission chalu karein."),{enableHighAccuracy:true,timeout:15000,maximumAge:0});
+}
+function mapFull(m,btn){
+  const el=m.getContainer(), css=()=>{const on=el.classList.toggle("ns-full");document.body.style.overflow=on?"hidden":"";btn.innerHTML=on?"✕":"⛶";setTimeout(()=>m.invalidateSize(),200);};
+  if(el.classList.contains("ns-full")){css();return;}
+  if(document.fullscreenElement){document.exitFullscreen();return;}
+  if(el.requestFullscreen) el.requestFullscreen().catch(css); else css();
+}
+document.addEventListener("fullscreenchange",()=>{
+  const fs=document.fullscreenElement;
+  document.querySelectorAll(".map").forEach(e=>{const b=e.querySelector(".ns-fs");if(b)b.innerHTML=(fs===e)?"✕":"⛶";});
+  setTimeout(()=>window.dispatchEvent(new Event("resize")),250);
+});
+function addMapTools(m){
+  const Tools=L.Control.extend({options:{position:"topright"},onAdd(){
+    const bar=L.DomUtil.create("div","leaflet-bar");
+    const mk=(txt,title,cls,fn)=>{const a=L.DomUtil.create("a",cls,bar);a.href="#";a.title=title;a.innerHTML=txt;a.style.cssText="font-size:20px;line-height:36px;width:36px;height:36px;text-align:center;text-decoration:none;color:#0b1f3a;background:#fff";L.DomEvent.on(a,"click",e=>{L.DomEvent.stop(e);fn(a);});};
+    mk("📍","Meri location","ns-loc",()=>mapLocate(m));
+    mk("⛶","Full screen","ns-fs",a=>mapFull(m,a));
+    L.DomEvent.disableClickPropagation(bar);
+    return bar;
+  }});
+  m.addControl(new Tools());
+}
 function makeMap(id){
   if(typeof L==="undefined") return null;
   const m=L.map(id).setView([26.76,83.37],13);
   L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19}).addTo(m);
   setTimeout(()=>m.invalidateSize(),300);
+  addMapTools(m);
   return m;
 }
 
@@ -754,7 +800,7 @@ $("notifBtn").onclick=async()=>{
   }else msg("notifBtn","Permission nahi mili");
 };
 
-const VAPID_KEY="PASTE_VAPID_PUBLIC_KEY_HERE";
+const VAPID_KEY="BJSMq8d857vL9Xux_9fGyAFVk5veeZVPEH_hbXaXwFME2VUUprETY3tbMtvSX-YQIDTkSrGdO0HFLpsqGPVctnA";
 async function regPush(){
   try{
     if(VAPID_KEY.startsWith("PASTE")||!currentUser||!swReg||Notification.permission!=="granted"||!firebase.messaging.isSupported()) return;
@@ -1182,6 +1228,70 @@ $("forgotBtn").onclick=()=>{
   auth.sendPasswordResetEmail(e)
     .then(()=>msg("loginMsg","Password badalne ki link email par bhej di gayi (Spam bhi dekhein)."))
     .catch(err=>msg("loginMsg","Error: "+(err.code||err.message)));
+};
+async function stSearch(){
+  const q=$("stSearch").value.trim(); if(!q) return;
+  const box=$("stResults"); box.textContent="Khoj rahe hain...";
+  try{
+    const r=await fetch("https://nominatim.openstreetmap.org/search?format=jsonv2&limit=6&accept-language=hi,en&countrycodes=in&q="+encodeURIComponent(q));
+    const a=await r.json();
+    if(!a.length){box.textContent="Koi jagah nahi mili. Shahar ke naam ke saath likhkar dekhein.";return;}
+    box.innerHTML="";
+    a.forEach(x=>{
+      const b=document.createElement("button"); b.type="button"; b.className="block w-full text-left py-2 border-b border-slate-700";
+      b.textContent="📍 "+x.display_name; b.onclick=()=>pickPlace(x); box.appendChild(b);
+    });
+  }catch(e){box.textContent="Khoj nahi ho payi. Internet jaanchkar dobara koshish karein.";}
+}
+function pickPlace(x){
+  if(!smap) return;
+  const ll=L.latLng(+x.lat,+x.lon);
+  spick=[ll.lat,ll.lng];
+  if(smarker) smarker.setLatLng(ll); else smarker=L.marker(ll).addTo(smap);
+  smap.setView(ll,17);
+  const nm=$("stName"), short=(x.name||String(x.display_name).split(",")[0]).trim();
+  if(!nm.value.trim()||nm.value===window.__autoName){nm.value=short;window.__autoName=short;}
+  msg("stMsg","Jagah chun li gayi: "+String(x.display_name).split(",").slice(0,2).join(","));
+  $("stResults").innerHTML="";
+}
+$("stSearchBtn").onclick=stSearch;
+$("stSearch").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();stSearch();}});
+let apick=null, amarker=null;
+async function runSearch(inpId,boxId,cb){
+  const q=$(inpId).value.trim(); if(!q) return;
+  const box=$(boxId); box.textContent="Khoj rahe hain...";
+  try{
+    const r=await fetch("https://nominatim.openstreetmap.org/search?format=jsonv2&limit=6&accept-language=hi,en&countrycodes=in&q="+encodeURIComponent(q));
+    const a=await r.json();
+    if(!a.length){box.textContent="Koi jagah nahi mili. Shahar ke naam ke saath likhkar dekhein.";return;}
+    box.innerHTML="";
+    a.forEach(x=>{
+      const b=document.createElement("button"); b.type="button"; b.className="block w-full text-left py-2 border-b border-slate-700";
+      b.textContent="📍 "+x.display_name; b.onclick=()=>{box.innerHTML="";cb(x);}; box.appendChild(b);
+    });
+  }catch(e){box.textContent="Khoj nahi ho payi. Internet jaanchkar dobara koshish karein.";}
+}
+function aPick(x){
+  if(!amap) return;
+  const ll=L.latLng(+x.lat,+x.lon); apick=[ll.lat,ll.lng];
+  if(amarker) amarker.setLatLng(ll); else amarker=L.marker(ll).addTo(amap);
+  amap.setView(ll,17);
+  const sb=$("aStopBus"); sb.innerHTML=$("stBus").innerHTML; sb.value=$("stBus").value;
+  $("aStopName").value=(x.name||String(x.display_name).split(",")[0]).trim();
+  $("aStopBox").classList.remove("hidden");
+  msg("aStopMsg",String(x.display_name).split(",").slice(0,2).join(","));
+}
+$("aSearchBtn").onclick=()=>runSearch("aSearch","aResults",aPick);
+$("aSearch").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();runSearch("aSearch","aResults",aPick);}});
+$("aStopBtn").onclick=async()=>{
+  const bus=$("aStopBus").value, name=$("aStopName").value.trim();
+  if(!bus||!name){msg("aStopMsg","Bus aur stop ka naam chahiye.");return;}
+  if(!apick) return;
+  try{
+    await db.ref("schools/"+adminSchool+"/buses/"+bus+"/stops").push({name:name,lat:apick[0],lng:apick[1],order:Date.now()});
+    msg("aStopMsg","✓ Stop jud gaya"); $("aStopName").value="";
+    if(amarker){amap.removeLayer(amarker);amarker=null;} apick=null; $("aStopBox").classList.add("hidden");
+  }catch(e){msg("aStopMsg","Error: "+e.message);}
 };
 $("leaveBtn").onclick=()=>{
   if(!curChild||!profile) return;
